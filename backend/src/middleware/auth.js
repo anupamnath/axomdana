@@ -12,7 +12,7 @@ const authenticate = async (req, res, next) => {
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        const result = await db.query('SELECT id, name, email, is_admin, created_at FROM users WHERE id = $1', [decoded.userId]);
+        const result = await db.query('SELECT id, name, email, phone, is_admin, created_at FROM users WHERE id = $1', [decoded.userId]);
 
         if (result.rows.length === 0) {
             return res.status(401).json({ error: 'Invalid token. User not found.' });

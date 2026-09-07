@@ -2,10 +2,12 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import { useWishlist } from '../context/WishlistContext';
 
 export default function Navbar() {
     const { user, logout } = useAuth();
     const { cartCount } = useCart();
+    const { items: wishlistItems } = useWishlist();
     const navigate = useNavigate();
     const location = useLocation();
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -168,6 +170,74 @@ export default function Navbar() {
                             Products
                         </Link>
 
+                        {/* Wishlist Icon */}
+                        {user && (
+                            <Link
+                                to="/wishlist"
+                                aria-label="Wishlist"
+                                style={{
+                                    position: 'relative',
+                                    padding: '0.5rem',
+                                    margin: '0 0.25rem',
+                                    color:
+                                        location.pathname === '/wishlist'
+                                            ? 'var(--text)'
+                                            : 'var(--text-secondary)',
+                                    textDecoration: 'none',
+                                    borderRadius: '50%',
+                                    transition: 'all 0.18s ease',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.currentTarget.style.backgroundColor =
+                                        'rgba(0, 0, 0, 0.04)';
+                                    e.currentTarget.style.color = 'var(--text)';
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.currentTarget.style.backgroundColor =
+                                        'transparent';
+                                    e.currentTarget.style.color =
+                                        location.pathname === '/wishlist'
+                                            ? 'var(--text)'
+                                            : 'var(--text-secondary)';
+                                }}
+                            >
+                                <svg
+                                    width="20"
+                                    height="20"
+                                    viewBox="0 0 24 24"
+                                    fill={
+                                        location.pathname === '/wishlist'
+                                            ? 'currentColor'
+                                            : 'none'
+                                    }
+                                    stroke="currentColor"
+                                    strokeWidth="1.5"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                                </svg>
+                                {wishlistItems.length > 0 && (
+                                    <span
+                                        className="badge"
+                                        style={{
+                                            position: 'absolute',
+                                            top: 2,
+                                            right: 2,
+                                            minWidth: '1.05rem',
+                                            height: '1.05rem',
+                                            fontSize: '0.625rem',
+                                            fontWeight: 700,
+                                        }}
+                                    >
+                                        {wishlistItems.length}
+                                    </span>
+                                )}
+                            </Link>
+                        )}
+
                         {/* Cart Icon */}
                         <Link
                             to="/cart"
@@ -294,6 +364,34 @@ export default function Navbar() {
                                     }}
                                 >
                                     Orders
+                                </Link>
+                                <Link
+                                    to="/account"
+                                    style={linkStyle(
+                                        location.pathname === '/account'
+                                    )}
+                                    onMouseEnter={(e) => {
+                                        if (
+                                            location.pathname !== '/account'
+                                        ) {
+                                            e.currentTarget.style.backgroundColor =
+                                                'rgba(0, 0, 0, 0.04)';
+                                            e.currentTarget.style.color =
+                                                'var(--text)';
+                                        }
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        if (
+                                            location.pathname !== '/account'
+                                        ) {
+                                            e.currentTarget.style.backgroundColor =
+                                                'transparent';
+                                            e.currentTarget.style.color =
+                                                'var(--text-secondary)';
+                                        }
+                                    }}
+                                >
+                                    Account
                                 </Link>
                                 <span
                                     style={{

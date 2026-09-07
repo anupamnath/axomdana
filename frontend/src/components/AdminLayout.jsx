@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 
 const navItems = [
     { path: '/admin', label: 'Dashboard', icon: '📊', exact: true },
+    { path: '/admin/categories', label: 'Categories', icon: '🏷️' },
     { path: '/admin/products', label: 'Products', icon: '📦' },
     { path: '/admin/orders', label: 'Orders', icon: '📋' },
     { path: '/admin/reviews', label: 'Reviews', icon: '⭐' },

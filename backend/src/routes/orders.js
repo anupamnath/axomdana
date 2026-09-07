@@ -3,10 +3,26 @@ const { body, validationResult } = require('express-validator');
 const db = require('../config/database');
 const { authenticate } = require('../middleware/auth');
 const { generateInvoice } = require('../utils/invoice');
+const { sendOrderConfirmation } = require('../utils/email');
 
 const router = express.Router();
 
 router.use(authenticate);
+
+// Helper: send order confirmation email with invoice PDF (non-blocking)
+const notifyOrderPlaced = (order, userEmail, userName) => {
+    try {
+        generateInvoice(order, { name: userName, email: userEmail }).then((pdf) => {
+            sendOrderConfirmation(order, userEmail, userName, pdf).then((res) => {
+                if (!res.success) {
+                    console.warn(`Order ${order.id}: confirmation email skipped (${res.error})`);
+                }
+            }).catch((err) => console.warn('Confirmation email failed:', err.message));
+        }).catch((err) => console.warn('Invoice generation failed:', err.message));
+    } catch (err) {
+        console.warn('Email notification setup failed:', err.message);
+    }
+};
 
 // Helper: fetch order with items
 const fetchOrder = async (orderId, userId = null) => {
@@ -39,9 +55,26 @@ const fetchOrder = async (orderId, userId = null) => {
     return result.rows[0] || null;
 };
 
-// GET /api/orders - Get user's orders
+// GET /api/orders - Get user's orders (paginated, optional status filter)
 router.get('/', async (req, res) => {
+    const page = Math.max(parseInt(req.query.page) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 20, 1), 50);
+    const offset = (page - 1) * limit;
+    const status = req.query.status;
+    const params = [req.user.id];
+    let statusClause = '';
+    if (status && ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'].includes(status)) {
+        statusClause = ' AND o.status = $' + (params.length + 1);
+        params.push(status);
+    }
+
     try {
+        const countRes = await db.query(
+            `SELECT COUNT(*)::int AS total FROM orders o WHERE o.user_id = $1${statusClause}`,
+            params
+        );
+        const total = countRes.rows[0].total;
+
         const result = await db.query(
             `SELECT o.id, o.status, o.total, o.shipping_address, o.phone, o.email,
                     o.payment_method, o.payment_status, o.upi_transaction_id, o.invoice_number, o.remarks, o.created_at,
@@ -58,12 +91,21 @@ router.get('/', async (req, res) => {
            FROM orders o
            JOIN order_items oi ON o.id = oi.order_id
            JOIN products p ON oi.product_id = p.id
-           WHERE o.user_id = $1
+           WHERE o.user_id = $1${statusClause}
            GROUP BY o.id
-           ORDER BY o.created_at DESC`,
-            [req.user.id]
+           ORDER BY o.created_at DESC
+           LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+            [...params, limit, offset]
         );
-        res.json({ orders: result.rows });
+        res.json({
+            orders: result.rows,
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit) || 1,
+            },
+        });
     } catch (err) {
         console.error('Get orders error:', err);
         res.status(500).json({ error: 'Server error.' });
@@ -89,7 +131,7 @@ router.post(
     '/',
     [
         body('shipping_address').trim().notEmpty().withMessage('Shipping address is required'),
-        body('phone').trim().notEmpty().withMessage('Phone number is required'),
+        body('phone').trim().matches(/^[+]?[0-9 ]{10,15}$/).withMessage('Enter a valid phone number (10-15 digits)'),
         body('email').isEmail().withMessage('Valid email is required'),
     ],
     async (req, res) => {
@@ -172,6 +214,7 @@ router.post(
 
             // Fetch the created order
             const order = await fetchOrder(orderId);
+            notifyOrderPlaced(order, email, req.user.name || 'Customer');
             res.status(201).json({ order });
         } catch (err) {
             await client.query('ROLLBACK');
@@ -190,7 +233,7 @@ router.post(
         body('product_id').isInt({ min: 1 }).withMessage('Product ID is required'),
         body('quantity').isInt({ min: 5 }).withMessage('Minimum order quantity is 5 bags'),
         body('shipping_address').trim().notEmpty().withMessage('Shipping address is required'),
-        body('phone').trim().notEmpty().withMessage('Phone number is required'),
+        body('phone').trim().matches(/^[+]?[0-9 ]{10,15}$/).withMessage('Enter a valid phone number (10-15 digits)'),
         body('email').isEmail().withMessage('Valid email is required'),
     ],
     async (req, res) => {
@@ -250,6 +293,7 @@ router.post(
 
             // Fetch the created order
             const order = await fetchOrder(orderId);
+            notifyOrderPlaced(order, email, req.user.name || 'Customer');
             res.status(201).json({ order });
         } catch (err) {
             await client.query('ROLLBACK');

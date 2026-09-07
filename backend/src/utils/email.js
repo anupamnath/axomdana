@@ -1,11 +1,10 @@
 const nodemailer = require('nodemailer');
 const db = require('../config/database');
 
-let transporter = null;
-
+// Transporter is intentionally NOT cached long-term: SMTP config can be updated
+// from the admin settings panel, so we rebuild it on each send (cheap at this
+// volume) to pick up changes immediately.
 const getTransporter = async () => {
-    if (transporter) return transporter;
-
     try {
         const result = await db.query("SELECT value FROM settings WHERE key = 'smtp_config'");
         if (result.rows.length === 0) {
@@ -20,7 +19,7 @@ const getTransporter = async () => {
             return null;
         }
 
-        transporter = nodemailer.createTransport({
+        return nodemailer.createTransport({
             host: config.host,
             port: parseInt(config.port),
             secure: parseInt(config.port) === 465,
@@ -28,16 +27,18 @@ const getTransporter = async () => {
                 user: config.user,
                 pass: config.pass,
             },
+            // Fail fast instead of hanging on blocked/unreachable SMTP hosts
+            connectionTimeout: 15000,
+            greetingTimeout: 15000,
+            socketTimeout: 15000,
         });
-
-        return transporter;
     } catch (err) {
         console.error('Failed to create email transporter:', err.message);
         return null;
     }
 };
 
-const sendEmail = async ({ to, subject, html, text }) => {
+const sendEmail = async ({ to, subject, html, text, attachments }) => {
     try {
         const transport = await getTransporter();
         if (!transport) {
@@ -57,6 +58,7 @@ const sendEmail = async ({ to, subject, html, text }) => {
             subject,
             html,
             text,
+            ...(attachments && attachments.length > 0 ? { attachments } : {}),
         });
 
         console.log(`Email sent to ${to}: ${info.messageId}`);
@@ -67,7 +69,7 @@ const sendEmail = async ({ to, subject, html, text }) => {
     }
 };
 
-const sendOrderConfirmation = async (order, userEmail, userName) => {
+const sendOrderConfirmation = async (order, userEmail, userName, invoicePdf = null) => {
     const subject = `Order Confirmed - #${order.id} | Axom Dana LLC`;
     const html = `
         <div style="font-family: 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 2rem; background-color: #ffffff; border-radius: 12px;">
@@ -108,7 +110,22 @@ const sendOrderConfirmation = async (order, userEmail, userName) => {
         </div>
     `;
 
-    return sendEmail({ to: userEmail, subject, html });
+    return sendEmail({
+        to: userEmail,
+        subject,
+        html,
+        ...(invoicePdf
+            ? {
+                attachments: [
+                    {
+                        filename: `Invoice-${order.invoice_number || order.id}.pdf`,
+                        content: invoicePdf,
+                        contentType: 'application/pdf',
+                    },
+                ],
+            }
+            : {}),
+    });
 };
 
 const sendOrderStatusUpdate = async (order, userEmail, userName) => {

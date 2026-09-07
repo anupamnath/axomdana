@@ -17,7 +17,7 @@ router.use(requireAdmin);
 // GET /api/admin/dashboard - Get dashboard statistics
 router.get('/dashboard', async (req, res) => {
     try {
-        const [productCount, userCount, orderCount, revenueResult, recentOrders] = await Promise.all([
+        const [productCount, userCount, orderCount, revenueResult, recentOrders, lowStock, pendingReviews, pendingPayments, featuredCount] = await Promise.all([
             db.query('SELECT COUNT(*) FROM products'),
             db.query('SELECT COUNT(*) FROM users'),
             db.query('SELECT COUNT(*) FROM orders'),
@@ -27,6 +27,19 @@ router.get('/dashboard', async (req, res) => {
            FROM orders o JOIN users u ON o.user_id = u.id
            ORDER BY o.created_at DESC LIMIT 5`
             ),
+            db.query(
+                `SELECT id, name, slug, stock, category FROM products
+                 WHERE stock <= 20 ORDER BY stock ASC LIMIT 10`
+            ),
+            db.query(
+                `SELECT COUNT(*)::int AS total FROM product_reviews
+                 WHERE is_approved = FALSE AND is_rejected = FALSE`
+            ),
+            db.query(
+                `SELECT COUNT(*)::int AS total FROM orders
+                 WHERE status NOT IN ('cancelled', 'delivered') AND payment_status = 'pending'`
+            ),
+            db.query('SELECT COUNT(*) FROM products WHERE is_featured = TRUE'),
         ]);
 
         res.json({
@@ -35,8 +48,13 @@ router.get('/dashboard', async (req, res) => {
                 totalUsers: parseInt(userCount.rows[0].count),
                 totalOrders: parseInt(orderCount.rows[0].count),
                 totalRevenue: parseFloat(revenueResult.rows[0].revenue),
+                featuredProducts: parseInt(featuredCount.rows[0].count),
+                lowStockCount: lowStock.rows.length,
+                pendingReviews: pendingReviews.rows[0].total,
+                pendingPayments: pendingPayments.rows[0].total,
             },
             recentOrders: recentOrders.rows,
+            lowStockProducts: lowStock.rows,
         });
     } catch (err) {
         console.error('Dashboard stats error:', err);
@@ -794,6 +812,130 @@ router.put(
         }
     }
 );
+
+// =====================
+// PRODUCT CATEGORIES
+// =====================
+
+// GET /api/admin/categories - List all categories
+router.get('/categories', async (req, res) => {
+    try {
+        const result = await db.query(
+            'SELECT id, name, moq FROM categories ORDER BY name'
+        );
+        res.json({ categories: result.rows });
+    } catch (err) {
+        console.error('Get categories error:', err);
+        res.status(500).json({ error: 'Server error.' });
+    }
+});
+
+// POST /api/admin/categories - Create a new category
+router.post(
+    '/categories',
+    [
+        body('name').trim().notEmpty().withMessage('Category name is required'),
+        body('moq').optional({ nullable: true }).isInt({ min: 1 }).withMessage('MOQ must be at least 1'),
+    ],
+    async (req, res) => {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({ errors: errors.array() });
+        }
+
+        const { name, moq } = req.body;
+
+        try {
+            // Check name uniqueness
+            const existing = await db.query('SELECT id FROM categories WHERE name = $1', [name]);
+            if (existing.rows.length > 0) {
+                return res.status(409).json({ error: 'A category with this name already exists.' });
+            }
+
+            const result = await db.query(
+                `INSERT INTO categories (name, moq) VALUES ($1, $2) RETURNING *`,
+                [name, moq ? moq : 1]
+            );
+
+            res.status(201).json({ category: result.rows[0] });
+        } catch (err) {
+            console.error('Create category error:', err);
+            res.status(500).json({ error: 'Server error.' });
+        }
+    }
+);
+
+// PUT /api/admin/categories/:id - Update a category
+router.put(
+    '/categories/:id',
+    [
+        body('name').optional().trim().notEmpty().withMessage('Category name cannot be empty'),
+        body('moq').optional({ nullable: true }).isInt({ min: 1 }).withMessage('MOQ must be at least 1'),
+    ],
+    async (req, res) => {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({ errors: errors.array() });
+        }
+
+        const { id } = req.params;
+        const { name, moq } = req.body;
+
+        try {
+            // Check category exists
+            const existing = await db.query('SELECT * FROM categories WHERE id = $1', [id]);
+            if (existing.rows.length === 0) {
+                return res.status(404).json({ error: 'Category not found.' });
+            }
+
+            // If name is being changed, check uniqueness
+            if (name && name !== existing.rows[0].name) {
+                const nameCheck = await db.query('SELECT id FROM categories WHERE name = $1 AND id != $2', [name, id]);
+                if (nameCheck.rows.length > 0) {
+                    return res.status(409).json({ error: 'Another category already uses this name.' });
+                }
+            }
+
+            const result = await db.query(
+                `UPDATE categories SET name = $1, moq = $2, updated_at = NOW() WHERE id = $3 RETURNING *`,
+                [name !== undefined ? name : existing.rows[0].name, moq !== undefined ? moq : existing.rows[0].moq, id]
+            );
+
+            res.json({ category: result.rows[0] });
+        } catch (err) {
+            console.error('Update category error:', err);
+            res.status(500).json({ error: 'Server error.' });
+        }
+    }
+);
+
+// DELETE /api/admin/categories/:id - Delete a category
+router.delete('/categories/:id', async (req, res) => {
+    const { id } = req.params;
+
+    try {
+        // Check if category is in use by products
+        const productCount = await db.query(
+            'SELECT COUNT(*) as count FROM products WHERE category = (SELECT name FROM categories WHERE id = $1)',
+            [id]
+        );
+
+        if (parseInt(productCount.rows[0].count) > 0) {
+            return res.status(400).json({ error: 'Cannot delete category that is being used by products.' });
+        }
+
+        const result = await db.query('DELETE FROM categories WHERE id = $1 RETURNING id', [id]);
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'Category not found.' });
+        }
+
+        res.json({ message: 'Category deleted successfully.' });
+    } catch (err) {
+        console.error('Delete category error:', err);
+        res.status(500).json({ error: 'Server error.' });
+    }
+});
 
 // =====================
 // REVIEWS MODERATION

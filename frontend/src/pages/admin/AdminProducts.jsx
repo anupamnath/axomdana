@@ -10,6 +10,7 @@ const emptyProduct = {
     wholesale_price: '',
     image_url: '',
     category: '',
+    moq: 1,
     stock: '',
     is_featured: false,
 };
@@ -25,6 +26,7 @@ export default function AdminProducts() {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     const [uploading, setUploading] = useState(false);
+    const [categories, setCategories] = useState([]);
 
     const fetchProducts = async (page = 1) => {
         setLoading(true);
@@ -46,6 +48,18 @@ export default function AdminProducts() {
         fetchProducts();
     }, []);
 
+    useEffect(() => {
+        const fetchCategories = async () => {
+            try {
+                const res = await adminAPI.getCategories();
+                setCategories(res.data.categories);
+            } catch (err) {
+                console.error('Fetch categories error:', err);
+            }
+        };
+        fetchCategories();
+    }, []);
+
     const handleSearch = (e) => {
         e.preventDefault();
         fetchProducts(1);
@@ -60,6 +74,7 @@ export default function AdminProducts() {
 
     const openEdit = (product) => {
         setEditingProduct(product);
+        const categoryObj = categories.find(cat => cat.name === product.category);
         setForm({
             name: product.name,
             slug: product.slug,
@@ -69,6 +84,7 @@ export default function AdminProducts() {
             wholesale_price: product.wholesale_price !== null && product.wholesale_price !== undefined ? product.wholesale_price.toString() : '',
             image_url: product.image_url || '',
             category: product.category || '',
+            moq: categoryObj ? categoryObj.moq : 1,
             stock: product.stock.toString(),
             is_featured: !!product.is_featured,
         });
@@ -105,7 +121,32 @@ export default function AdminProducts() {
                 mrp: form.mrp === '' ? null : parseFloat(form.mrp),
                 wholesale_price: form.wholesale_price === '' ? null : parseFloat(form.wholesale_price),
                 is_featured: !!form.is_featured,
+                moq: form.moq,
             };
+
+            // If "Add new category" is selected, prompt for name
+            if (form.category === 'new-category') {
+                const newName = prompt('Enter new category name:');
+                if (!newName || newName.trim() === '') {
+                    setError('Category name is required.');
+                    setSaving(false);
+                    return;
+                }
+                // Create the new category first
+                try {
+                    await adminAPI.createCategory({ name: newName.trim(), moq: 1 });
+                    // Refresh categories
+                    const catRes = await adminAPI.getCategories();
+                    setCategories(catRes.data.categories);
+                    // Find the new category
+                    const newCat = catRes.data.categories.find(c => c.name === newName.trim());
+                    setForm({ ...form, category: newCat.name, moq: newCat.moq });
+                } catch (err) {
+                    setError('Failed to create category.');
+                    setSaving(false);
+                    return;
+                }
+            }
             if (editingProduct) {
                 await adminAPI.updateProduct(editingProduct.id, data);
             } else {
@@ -417,7 +458,28 @@ export default function AdminProducts() {
                             </div>
                             <div>
                                 <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, marginBottom: '0.25rem', color: 'var(--text-secondary)' }}>Category</label>
-                                <input type="text" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} style={{ width: '100%', padding: '0.5rem 0.75rem', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '0.875rem' }} />
+                                <select
+                                    value={form.category}
+                                    onChange={(e) => setForm({ ...form, category: e.target.value, moq: e.target.options[e.target.options.selectedIndex].getAttribute('data-moq') || 1 })}
+                                    style={{ width: '100%', padding: '0.5rem 0.75rem', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '0.875rem' }}
+                                >
+                                    <option value="" disabled>Select category</option>
+                                    {categories.map((cat) => (
+                                        <option
+                                            key={cat.name}
+                                            value={cat.name}
+                                            data-moq={cat.moq}
+                                        >
+                                            {cat.name} {cat.moq > 1 ? `(MOQ: ${cat.moq})` : ''}
+                                        </option>
+                                    ))}
+                                    <option
+                                        value="new-category"
+                                        data-moq="1"
+                                    >
+                                        + Add new category
+                                    </option>
+                                </select>
                             </div>
                             <div>
                                 <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, marginBottom: '0.25rem', color: 'var(--text-secondary)' }}>Image</label>

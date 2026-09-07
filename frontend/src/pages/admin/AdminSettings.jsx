@@ -466,6 +466,7 @@ function HeroSlidesManager() {
     const [editing, setEditing] = useState(null);
     const [saving, setSaving] = useState(false);
     const [uploading, setUploading] = useState(false);
+    const [showUrlField, setShowUrlField] = useState(false);
     const [message, setMessage] = useState({ type: '', text: '' });
     const [form, setForm] = useState({
         title: '',
@@ -548,6 +549,7 @@ function HeroSlidesManager() {
         setEditing(null);
         setForm({ title: '', subtitle: '', image_url: '', sort_order: 0, is_active: true });
         setShowForm(true);
+        setShowUrlField(false);
         setMessage({ type: '', text: '' });
     };
 
@@ -561,13 +563,14 @@ function HeroSlidesManager() {
             is_active: slide.is_active,
         });
         setShowForm(true);
+        setShowUrlField(false);
         setMessage({ type: '', text: '' });
     };
 
     const handleSave = async (e) => {
         e.preventDefault();
         if (!form.title.trim() || !form.image_url.trim()) {
-            setMessage({ type: 'error', text: 'Title and Image URL are required.' });
+            setMessage({ type: 'error', text: 'Title and Image are required.' });
             return;
         }
 
@@ -749,55 +752,92 @@ function HeroSlidesManager() {
                         </div>
                         <div className="form-group" style={{ marginTop: '1rem' }}>
                             <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, marginBottom: '0.5rem' }}>Image *</label>
-                            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-                                <input
-                                    type="file"
-                                    accept="image/jpeg,image/png,image/gif,image/webp"
-                                    onChange={handleImageUpload}
-                                    disabled={uploading}
-                                    style={{
-                                        flex: 1,
-                                        padding: '0.5rem',
-                                        border: '1px solid var(--border)',
-                                        borderRadius: '8px',
-                                        fontSize: '0.875rem',
-                                    }}
-                                />
-                                {uploading && <span className="spinner" style={{ width: '1.25rem', height: '1.25rem' }} />}
-                            </div>
-                            {form.image_url && (
-                                <div style={{ marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                            {form.image_url ? (
+                                <div style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '0.75rem',
+                                    padding: '0.625rem',
+                                    border: '1px solid var(--border)',
+                                    borderRadius: '8px',
+                                    backgroundColor: '#fafafa',
+                                }}>
                                     <img
                                         src={form.image_url}
-                                        alt="Preview"
-                                        style={{ width: '60px', height: '60px', objectFit: 'cover', borderRadius: '6px', border: '1px solid var(--border)' }}
+                                        alt="Uploaded slide image"
+                                        style={{ width: '64px', height: '64px', objectFit: 'cover', borderRadius: '6px', border: '1px solid var(--border)' }}
                                     />
-                                    <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', wordBreak: 'break-all', flex: 1 }}>
-                                        {form.image_url}
-                                    </span>
+                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                        <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text)', wordBreak: 'break-all' }}>{form.image_url}</div>
+                                        <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '0.125rem' }}>Stored on our server</div>
+                                    </div>
                                     <button
                                         type="button"
                                         onClick={() => setForm({ ...form, image_url: '' })}
-                                        style={{ fontSize: '0.75rem', padding: '0.25rem 0.5rem', border: '1px solid #ff453a', borderRadius: '4px', backgroundColor: 'white', color: '#ff453a', cursor: 'pointer' }}
+                                        style={{ fontSize: '0.75rem', padding: '0.375rem 0.625rem', border: '1px solid #ff453a', borderRadius: '4px', backgroundColor: 'white', color: '#ff453a', cursor: 'pointer', whiteSpace: 'nowrap' }}
                                     >
                                         Remove
                                     </button>
                                 </div>
+                            ) : (
+                                <div>
+                                    <label
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '0.5rem',
+                                            padding: '1.5rem',
+                                            border: '1.5px dashed var(--border)',
+                                            borderRadius: '8px',
+                                            backgroundColor: '#fafafa',
+                                            cursor: uploading ? 'wait' : 'pointer',
+                                            justifyContent: 'center',
+                                            flexDirection: 'column',
+                                            textAlign: 'center',
+                                        }}
+                                    >
+                                        <input
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/gif,image/webp"
+                                            onChange={handleImageUpload}
+                                            disabled={uploading}
+                                            style={{ display: 'none' }}
+                                        />
+                                        {uploading ? (
+                                            <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+                                                <span className="spinner" style={{ width: '1.25rem', height: '1.25rem' }} /> Uploading image…
+                                            </span>
+                                        ) : (
+                                            <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9375rem', fontWeight: 600, color: 'var(--primary)' }}>
+                                                <span style={{ fontSize: '1.5rem' }}>🖼️</span>
+                                                Click to upload an image from your device
+                                            </span>
+                                        )}
+                                        <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '0.375rem' }}>
+                                            JPEG, PNG, GIF or WebP — up to 5MB
+                                        </span>
+                                    </label>
+                                    <div style={{ marginTop: '0.5rem', textAlign: 'center' }}>
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowUrlField(true)}
+                                            style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', background: 'none', border: 'none', textDecoration: 'underline', cursor: 'pointer' }}
+                                        >
+                                            or paste an image URL instead
+                                        </button>
+                                    </div>
+                                    {showUrlField && (
+                                        <input
+                                            type="url"
+                                            className="form-input"
+                                            placeholder="https://images.unsplash.com/..."
+                                            value={form.image_url}
+                                            onChange={(e) => setForm({ ...form, image_url: e.target.value })}
+                                            style={{ width: '100%', padding: '0.75rem 1rem', fontSize: '0.9375rem', border: '1.5px solid var(--border)', borderRadius: '8px', outline: 'none', marginTop: '0.5rem' }}
+                                        />
+                                    )}
+                                </div>
                             )}
-                            <div style={{ marginTop: '0.5rem' }}>
-                                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 400, marginBottom: '0.25rem', color: 'var(--text-tertiary)' }}>Or enter image URL directly:</label>
-                                <input
-                                    type="url"
-                                    className="form-input"
-                                    placeholder="https://images.unsplash.com/..."
-                                    value={form.image_url}
-                                    onChange={(e) => setForm({ ...form, image_url: e.target.value })}
-                                    style={{ width: '100%', padding: '0.75rem 1rem', fontSize: '0.9375rem', border: '1.5px solid var(--border)', borderRadius: '8px', outline: 'none' }}
-                                />
-                            </div>
-                            <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '0.375rem', margin: '0.375rem 0 0' }}>
-                                Upload an image file (JPEG, PNG, GIF, or WebP, max 5MB) or enter a URL for external images.
-                            </p>
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '1rem' }}>
                             <div className="form-group">

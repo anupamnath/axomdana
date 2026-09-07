@@ -1,18 +1,37 @@
 const express = require('express');
 const { body, validationResult } = require('express-validator');
+const jwt = require('jsonwebtoken');
 const db = require('../config/database');
 const { authenticate } = require('../middleware/auth');
 
 const router = express.Router();
 
+// Optional auth: populates req.user if a valid token is present (never 401s)
+const optionalAuth = async (req, res, next) => {
+    const header = req.headers.authorization;
+    if (header && header.startsWith('Bearer ')) {
+        try {
+            const decoded = jwt.verify(header.split(' ')[1], process.env.JWT_SECRET);
+            const result = await db.query(
+                'SELECT id, name, email, is_admin FROM users WHERE id = $1',
+                [decoded.userId]
+            );
+            if (result.rows.length > 0) req.user = result.rows[0];
+        } catch (err) {
+            // invalid token — treat as anonymous
+        }
+    }
+    next();
+};
+
 // GET /api/reviews/product/:productId - Get approved reviews for a product
 // Query params: page, limit, sort (recent|helpful)
-router.get('/product/:productId', async (req, res) => {
+router.get('/product/:productId', optionalAuth, async (req, res) => {
     const { productId } = req.params;
     const page = Math.max(parseInt(req.query.page) || 1, 1);
     const limit = Math.min(Math.max(parseInt(req.query.limit) || 10, 1), 50);
     const offset = (page - 1) * limit;
-    const sort = req.query.sort === 'helpful' ? 'helpful_count DESC, created_at DESC' : 'created_at DESC';
+    const sort = req.query.sort === 'helpful' ? 'helpful' : 'recent';
 
     try {
         // Summary: average rating + counts per star
@@ -32,16 +51,41 @@ router.get('/product/:productId', async (req, res) => {
             [productId]
         );
 
+        const s = summaryRes.rows[0];
+        const summary = {
+            ...s,
+            // Canonical, frontend-friendly keys
+            total_reviews: s.total,
+            average_rating: parseFloat(s.average),
+            rating_counts: {
+                '5': s.five,
+                '4': s.four,
+                '3': s.three,
+                '2': s.two,
+                '1': s.one,
+            },
+            average_delivery_rating: parseFloat(s.avg_delivery),
+            average_quality_rating: parseFloat(s.avg_quality),
+        };
+
         const countRes = await db.query(
             'SELECT COUNT(*)::int AS total FROM product_reviews WHERE product_id = $1 AND is_approved = TRUE',
             [productId]
         );
         const total = countRes.rows[0].total;
 
+        const sortCol = sort === 'helpful' ? 'r.helpful_count DESC, r.created_at DESC' : 'r.created_at DESC';
+        const params = [productId];
+        let selectVoted = 'false AS voted';
+        if (req.user) {
+            params.push(req.user.id);
+            selectVoted = 'EXISTS(SELECT 1 FROM review_helpful_votes v WHERE v.review_id = r.id AND v.user_id = $' + params.length + ') AS voted';
+        }
         const reviewsRes = await db.query(
             `SELECT r.id, r.product_id, r.user_id, r.rating, r.title, r.body,
-                    r.delivery_rating, r.quality_rating, r.created_at,
+                    r.delivery_rating, r.quality_rating, r.helpful_count, r.created_at,
                     u.name AS user_name,
+                    ${selectVoted},
                     COALESCE(
                         (SELECT json_agg(ri.image_url ORDER BY ri.sort_order, ri.id)
                            FROM review_images ri WHERE ri.review_id = r.id),
@@ -50,14 +94,14 @@ router.get('/product/:productId', async (req, res) => {
              FROM product_reviews r
              JOIN users u ON u.id = r.user_id
              WHERE r.product_id = $1 AND r.is_approved = TRUE
-             ORDER BY ${sort}
-             LIMIT $2 OFFSET $3`,
-            [productId, limit, offset]
+             ORDER BY ${sortCol}
+             LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+            [...params, limit, offset]
         );
 
         res.json({
             reviews: reviewsRes.rows,
-            summary: summaryRes.rows[0],
+            summary,
             pagination: {
                 page,
                 limit,
@@ -184,6 +228,50 @@ router.post(
         }
     }
 );
+
+// POST /api/reviews/:id/helpful - Mark a review as helpful (or unmark)
+router.post('/:id/helpful', authenticate, async (req, res) => {
+    try {
+        const reviewRes = await db.query(
+            'SELECT id FROM product_reviews WHERE id = $1',
+            [req.params.id]
+        );
+        if (reviewRes.rows.length === 0) {
+            return res.status(404).json({ error: 'Review not found.' });
+        }
+
+        const existing = await db.query(
+            'SELECT id FROM review_helpful_votes WHERE review_id = $1 AND user_id = $2',
+            [req.params.id, req.user.id]
+        );
+
+        let helpful;
+        if (existing.rows.length > 0) {
+            // Toggle off
+            await db.query('DELETE FROM review_helpful_votes WHERE id = $1', [existing.rows[0].id]);
+            await db.query('UPDATE product_reviews SET helpful_count = GREATEST(helpful_count - 1, 0) WHERE id = $1', [req.params.id]);
+            helpful = false;
+        } else {
+            // Vote on
+            await db.query(
+                'INSERT INTO review_helpful_votes (review_id, user_id) VALUES ($1, $2)',
+                [req.params.id, req.user.id]
+            );
+            await db.query('UPDATE product_reviews SET helpful_count = helpful_count + 1 WHERE id = $1', [req.params.id]);
+            helpful = true;
+        }
+
+        const countRes = await db.query('SELECT helpful_count FROM product_reviews WHERE id = $1', [req.params.id]);
+        res.json({
+            review_id: parseInt(req.params.id),
+            helpful,
+            helpful_count: countRes.rows[0].helpful_count,
+        });
+    } catch (err) {
+        console.error('Helpful vote error:', err);
+        res.status(500).json({ error: 'Server error.' });
+    }
+});
 
 // DELETE /api/reviews/:id - User can delete their own review
 router.delete('/:id', authenticate, async (req, res) => {

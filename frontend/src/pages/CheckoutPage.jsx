@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
-import { ordersAPI, publicAPI } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { ordersAPI, publicAPI, addressesAPI } from '../services/api';
 
 export default function CheckoutPage() {
     const { cart, cartTotal, cartCount, loading: cartLoading } = useCart();
+    const { user } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
     const buyNowState = location.state?.buyNow ? location.state : null;
@@ -14,6 +16,50 @@ export default function CheckoutPage() {
     const [email, setEmail] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
+
+    // Address book state
+    const [addresses, setAddresses] = useState([]);
+    const [addressesLoading, setAddressesLoading] = useState(false);
+    const [saveAddress, setSaveAddress] = useState(true);
+    const [selectedAddressId, setSelectedAddressId] = useState('');
+
+    const formatAddress = (addr) => {
+        const lines = [addr.address_line1, addr.address_line2].filter(Boolean);
+        const structured = [...lines, [addr.city, addr.state].filter(Boolean).join(', '), addr.pincode]
+            .filter(Boolean)
+            .join(', ');
+        return structured || addr.address || '';
+    };
+
+    // Prefill email from account
+    useEffect(() => {
+        if (user?.email && !email) {
+            setEmail(user.email);
+        }
+    }, [user, email]);
+
+    // Load saved addresses
+    useEffect(() => {
+        const fetchAddresses = async () => {
+            setAddressesLoading(true);
+            try {
+                const res = await addressesAPI.getAll();
+                setAddresses(res.data.addresses || []);
+                const def = (res.data.addresses || []).find((a) => a.is_default);
+                if (def) {
+                    setSelectedAddressId(String(def.id));
+                    setShippingAddress(formatAddress(def));
+                    setPhone(def.phone || '');
+                    setEmail(user?.email || '');
+                }
+            } catch (err) {
+                console.error('Fetch addresses error:', err);
+            } finally {
+                setAddressesLoading(false);
+            }
+        };
+        fetchAddresses();
+    }, [user]);
 
     // Payment state
     const [order, setOrder] = useState(null);
@@ -107,6 +153,19 @@ export default function CheckoutPage() {
                 });
             }
             setOrder(res.data.order);
+            // Save address to address book if requested
+            if (saveAddress) {
+                try {
+                    await addressesAPI.create({
+                        full_name: user?.name || 'Saved Address',
+                        phone,
+                        address_line1: shippingAddress,
+                        is_default: false,
+                    });
+                } catch (err) {
+                    console.error('Save address error:', err);
+                }
+            }
             setPaymentStep('qr');
         } catch (err) {
             setError(err.response?.data?.error || err.response?.data?.errors?.[0]?.msg || 'Failed to place order. Please try again.');
@@ -363,6 +422,46 @@ export default function CheckoutPage() {
                     {error && <div className="alert alert-error">{error}</div>}
 
                     <form onSubmit={handleSubmit}>
+                        {addresses.length > 0 && (
+                            <div className="form-group">
+                                <label htmlFor="saved-address">Saved Addresses</label>
+                                <select
+                                    id="saved-address"
+                                    className="form-input"
+                                    value={selectedAddressId}
+                                    onChange={(e) => {
+                                        const addr = addresses.find((a) => String(a.id) === e.target.value);
+                                        setSelectedAddressId(e.target.value);
+                                        if (addr) {
+                                            setShippingAddress(formatAddress(addr));
+                                            setPhone(addr.phone || '');
+                                        }
+                                    }}
+                                >
+                                    <option value="">— Select a saved address —</option>
+                                    {addresses.map((addr) => (
+                                        <option key={addr.id} value={addr.id}>
+                                            {addr.full_name || addr.label || 'Saved'} — {formatAddress(addr)}
+                                            {addr.is_default ? ' (Default)' : ''}
+                                        </option>
+                                    ))}
+                                </select>
+                                <Link
+                                    to="/account"
+                                    style={{
+                                        display: 'inline-block',
+                                        marginTop: '0.375rem',
+                                        fontSize: '0.8125rem',
+                                        fontWeight: 600,
+                                        color: 'var(--primary)',
+                                        textDecoration: 'none',
+                                    }}
+                                >
+                                    Manage address book →
+                                </Link>
+                            </div>
+                        )}
+
                         <div className="form-group">
                             <label htmlFor="address">Shipping Address *</label>
                             <textarea
@@ -402,6 +501,26 @@ export default function CheckoutPage() {
                                 required
                             />
                         </div>
+
+                        <label
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '0.5rem',
+                                fontSize: '0.875rem',
+                                color: 'var(--text-secondary)',
+                                cursor: 'pointer',
+                                marginBottom: '1rem',
+                            }}
+                        >
+                            <input
+                                type="checkbox"
+                                checked={saveAddress}
+                                onChange={(e) => setSaveAddress(e.target.checked)}
+                                style={{ width: '1rem', height: '1rem', accentColor: 'var(--primary)', cursor: 'pointer' }}
+                            />
+                            Save this address to my address book
+                        </label>
 
                         <div
                             style={{

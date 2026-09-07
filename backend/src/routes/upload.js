@@ -55,7 +55,7 @@ router.post('/', authenticate, (req, res) => {
         }
 
         const imageUrl = `/uploads/${req.file.filename}`;
-        res.json({ image_url: imageUrl, filename: req.file.filename });
+        res.json({ image_url: imageUrl, url: imageUrl, filename: req.file.filename });
     });
 });
 

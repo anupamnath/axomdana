@@ -4,6 +4,15 @@ const migrate = async () => {
   console.log('Running migrations...');
 
   const sql = `
+    -- Categories table (for product categories with MOQ)
+    CREATE TABLE IF NOT EXISTS categories (
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(100) UNIQUE NOT NULL,
+      moq INTEGER NOT NULL DEFAULT 1,
+      created_at TIMESTAMP DEFAULT NOW(),
+      updated_at TIMESTAMP DEFAULT NOW()
+    );
+
     -- Users table
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
@@ -102,6 +111,7 @@ const migrate = async () => {
       is_approved BOOLEAN NOT NULL DEFAULT FALSE,
       is_rejected BOOLEAN NOT NULL DEFAULT FALSE,
       rejection_reason VARCHAR(255),
+      helpful_count INTEGER NOT NULL DEFAULT 0,
       created_at TIMESTAMP DEFAULT NOW(),
       updated_at TIMESTAMP DEFAULT NOW(),
       UNIQUE(product_id, user_id)
@@ -131,6 +141,42 @@ const migrate = async () => {
       created_at TIMESTAMP DEFAULT NOW()
     );
 
+    -- Reviews: helpful votes counter (fixes sort=helpful which referenced a missing column)
+    CREATE TABLE IF NOT EXISTS review_helpful_votes (
+      id SERIAL PRIMARY KEY,
+      review_id INTEGER NOT NULL REFERENCES product_reviews(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at TIMESTAMP DEFAULT NOW(),
+      UNIQUE(review_id, user_id)
+    );
+
+    -- User wishlist: products saved for later
+    CREATE TABLE IF NOT EXISTS wishlist_items (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      created_at TIMESTAMP DEFAULT NOW(),
+      UNIQUE(user_id, product_id)
+    );
+
+    -- Saved shipping addresses (address book)
+    CREATE TABLE IF NOT EXISTS user_addresses (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      full_name VARCHAR(255),
+      phone VARCHAR(20),
+      address_line1 TEXT,
+      address_line2 TEXT,
+      city VARCHAR(100),
+      state VARCHAR(100),
+      pincode VARCHAR(10),
+      label VARCHAR(80),
+      address TEXT,
+      is_default BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMP DEFAULT NOW(),
+      updated_at TIMESTAMP DEFAULT NOW()
+    );
+
     -- Indexes
     CREATE INDEX IF NOT EXISTS idx_products_slug ON products(slug);
     CREATE INDEX IF NOT EXISTS idx_products_category ON products(category);
@@ -141,6 +187,11 @@ const migrate = async () => {
     CREATE INDEX IF NOT EXISTS idx_review_images_review ON review_images(review_id);
     CREATE INDEX IF NOT EXISTS idx_delivery_images_product ON delivery_images(product_id);
     CREATE INDEX IF NOT EXISTS idx_delivery_images_approved ON delivery_images(is_approved, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_wishlist_user ON wishlist_items(user_id);
+    CREATE INDEX IF NOT EXISTS idx_addresses_user ON user_addresses(user_id);
+    CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
+    CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+    CREATE INDEX IF NOT EXISTS idx_review_votes_review ON review_helpful_votes(review_id);
   `;
 
   // Add missing columns to orders table (for existing databases)
@@ -152,6 +203,13 @@ const migrate = async () => {
         WHERE table_name = 'users' AND column_name = 'is_admin'
       ) THEN
         ALTER TABLE users ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT FALSE;
+      END IF;
+
+      IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'users' AND column_name = 'phone'
+      ) THEN
+        ALTER TABLE users ADD COLUMN phone VARCHAR(20);
       END IF;
 
       IF NOT EXISTS (
@@ -226,6 +284,57 @@ const migrate = async () => {
       ) THEN
         ALTER TABLE products ADD COLUMN is_featured BOOLEAN NOT NULL DEFAULT FALSE;
       END IF;
+
+      -- Reviews: helpful votes counter (used by "sort=helpful")
+      IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'product_reviews' AND column_name = 'helpful_count'
+      ) THEN
+        ALTER TABLE product_reviews ADD COLUMN helpful_count INTEGER NOT NULL DEFAULT 0;
+      END IF;
+
+      -- Addresses: structured fields for the address book (legacy label/address kept)
+      IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'user_addresses' AND column_name = 'full_name'
+      ) THEN
+        ALTER TABLE user_addresses ADD COLUMN full_name VARCHAR(255);
+      END IF;
+
+      IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'user_addresses' AND column_name = 'address_line1'
+      ) THEN
+        ALTER TABLE user_addresses ADD COLUMN address_line1 TEXT;
+      END IF;
+
+      IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'user_addresses' AND column_name = 'address_line2'
+      ) THEN
+        ALTER TABLE user_addresses ADD COLUMN address_line2 TEXT;
+      END IF;
+
+      IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'user_addresses' AND column_name = 'city'
+      ) THEN
+        ALTER TABLE user_addresses ADD COLUMN city VARCHAR(100);
+      END IF;
+
+      IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'user_addresses' AND column_name = 'state'
+      ) THEN
+        ALTER TABLE user_addresses ADD COLUMN state VARCHAR(100);
+      END IF;
+
+      IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'user_addresses' AND column_name = 'pincode'
+      ) THEN
+        ALTER TABLE user_addresses ADD COLUMN pincode VARCHAR(10);
+      END IF;
     END $$;
 
     -- Create new tables (product_reviews, review_images, delivery_images) for existing databases
@@ -241,6 +350,7 @@ const migrate = async () => {
       is_approved BOOLEAN NOT NULL DEFAULT FALSE,
       is_rejected BOOLEAN NOT NULL DEFAULT FALSE,
       rejection_reason VARCHAR(255),
+      helpful_count INTEGER NOT NULL DEFAULT 0,
       created_at TIMESTAMP DEFAULT NOW(),
       updated_at TIMESTAMP DEFAULT NOW(),
       UNIQUE(product_id, user_id)
@@ -273,6 +383,46 @@ const migrate = async () => {
     CREATE INDEX IF NOT EXISTS idx_review_images_review ON review_images(review_id);
     CREATE INDEX IF NOT EXISTS idx_delivery_images_product ON delivery_images(product_id);
     CREATE INDEX IF NOT EXISTS idx_delivery_images_approved ON delivery_images(is_approved, created_at DESC);
+
+    -- New feature tables (wishlist, address book, helpful votes)
+    CREATE TABLE IF NOT EXISTS review_helpful_votes (
+      id SERIAL PRIMARY KEY,
+      review_id INTEGER NOT NULL REFERENCES product_reviews(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at TIMESTAMP DEFAULT NOW(),
+      UNIQUE(review_id, user_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS wishlist_items (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      created_at TIMESTAMP DEFAULT NOW(),
+      UNIQUE(user_id, product_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS user_addresses (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      full_name VARCHAR(255),
+      phone VARCHAR(20),
+      address_line1 TEXT,
+      address_line2 TEXT,
+      city VARCHAR(100),
+      state VARCHAR(100),
+      pincode VARCHAR(10),
+      label VARCHAR(80),
+      address TEXT,
+      is_default BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMP DEFAULT NOW(),
+      updated_at TIMESTAMP DEFAULT NOW()
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_wishlist_user ON wishlist_items(user_id);
+    CREATE INDEX IF NOT EXISTS idx_addresses_user ON user_addresses(user_id);
+    CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
+    CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+    CREATE INDEX IF NOT EXISTS idx_review_votes_review ON review_helpful_votes(review_id);
 
     -- Backfill: for existing products, set wholesale_price = price and mrp = price if missing
     UPDATE products SET wholesale_price = price WHERE wholesale_price IS NULL;

@@ -36,6 +36,7 @@ export const authAPI = {
     register: (data) => api.post('/auth/register', data),
     login: (data) => api.post('/auth/login', data),
     getMe: () => api.get('/auth/me'),
+    updateProfile: (data) => api.put('/auth/profile', data),
 };
 
 // Products
@@ -55,7 +56,7 @@ export const cartAPI = {
 
 // Orders
 export const ordersAPI = {
-    getAll: () => api.get('/orders'),
+    getAll: (params) => api.get('/orders', { params }),
     getById: (id) => api.get(`/orders/${id}`),
     create: (data) => api.post('/orders', data),
     buyNow: (data) => api.post('/orders/buy-now', data),
@@ -69,6 +70,7 @@ export const reviewsAPI = {
         api.get(`/reviews/product/${productId}`, { params }),
     getEligibility: (productId) => api.get(`/reviews/eligibility/${productId}`),
     submit: (data) => api.post('/reviews', data),
+    helpful: (id) => api.post(`/reviews/${id}/helpful`),
     delete: (id) => api.delete(`/reviews/${id}`),
 };
 
@@ -77,6 +79,22 @@ export const deliveryImagesAPI = {
     list: (params) => api.get('/delivery-images', { params }),
     submit: (data) => api.post('/delivery-images', data),
     delete: (id) => api.delete(`/delivery-images/${id}`),
+};
+
+// Wishlist (saved products)
+export const wishlistAPI = {
+    get: () => api.get('/wishlist'),
+    add: (productId) => api.post('/wishlist', { product_id: productId }),
+    remove: (productId) => api.delete(`/wishlist/${productId}`),
+};
+
+// Address book (saved shipping addresses)
+export const addressesAPI = {
+    getAll: () => api.get('/addresses'),
+    create: (data) => api.post('/addresses', data),
+    update: (id, data) => api.put(`/addresses/${id}`, data),
+    remove: (id) => api.delete(`/addresses/${id}`),
+    setDefault: (id) => api.put(`/addresses/${id}/default`),
 };
 
 // Upload
@@ -97,6 +115,12 @@ export const adminAPI = {
     createProduct: (data) => api.post('/admin/products', data),
     updateProduct: (id, data) => api.put(`/admin/products/${id}`, data),
     deleteProduct: (id) => api.delete(`/admin/products/${id}`),
+
+    // Categories
+    getCategories: () => api.get('/admin/categories'),
+    createCategory: (data) => api.post('/admin/categories', data),
+    updateCategory: (id, data) => api.put(`/admin/categories/${id}`, data),
+    deleteCategory: (id) => api.delete(`/admin/categories/${id}`),
 
     // Users
     getUsers: (params) => api.get('/admin/users', { params }),

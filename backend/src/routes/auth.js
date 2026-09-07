@@ -31,7 +31,7 @@ router.post(
 
             const hashedPassword = await bcrypt.hash(password, 10);
             const result = await db.query(
-                'INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING id, name, email, is_admin, created_at',
+                'INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING id, name, email, phone, is_admin, created_at',
                 [name, email, hashedPassword]
             );
 
@@ -80,7 +80,7 @@ router.post(
             });
 
             res.json({
-                user: { id: user.id, name: user.name, email: user.email, is_admin: user.is_admin, created_at: user.created_at },
+                user: { id: user.id, name: user.name, email: user.email, phone: user.phone, is_admin: user.is_admin, created_at: user.created_at },
                 token,
             });
         } catch (err) {
@@ -94,5 +94,34 @@ router.post(
 router.get('/me', authenticate, async (req, res) => {
     res.json({ user: req.user });
 });
+
+// PUT /api/auth/profile - Update profile (name, phone, current password protected)
+router.put(
+    '/profile',
+    authenticate,
+    [
+        body('name').optional().trim().isLength({ min: 2, max: 100 }).withMessage('Name must be 2-100 characters'),
+        body('phone').optional().trim().matches(/^[+]?[0-9 ]{10,15}$/).withMessage('Enter a valid phone number (10-15 digits)'),
+    ],
+    async (req, res) => {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({ errors: errors.array() });
+        }
+
+        const { name, phone } = req.body;
+
+        try {
+            const result = await db.query(
+                'UPDATE users SET name = COALESCE($1, name), phone = COALESCE($2, phone), updated_at = NOW() WHERE id = $3 RETURNING id, name, email, phone, is_admin, created_at',
+                [name ?? null, phone ?? null, req.user.id]
+            );
+            res.json({ user: result.rows[0] });
+        } catch (err) {
+            console.error('Update profile error:', err);
+            res.status(500).json({ error: 'Server error.' });
+        }
+    }
+);
 
 module.exports = router;

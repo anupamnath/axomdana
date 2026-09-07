@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { productsAPI, publicAPI, deliveryImagesAPI } from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { useWishlist } from '../context/WishlistContext';
 import StarRating from '../components/StarRating';
 
 // Helper: get effective selling price (wholesale_price if set, else price)
@@ -60,8 +61,30 @@ export default function HomePage() {
     const [deliveriesLoading, setDeliveriesLoading] = useState(true);
     const { addToCart } = useCart();
     const { user } = useAuth();
+    const { isInWishlist, toggle } = useWishlist();
     const productsRef = useRef(null);
     const searchInputRef = useRef(null);
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    // Sync category from URL (?category=...) so footer/landing links work
+    useEffect(() => {
+        const cat = searchParams.get('category');
+        if (cat && cat !== selectedCategory) {
+            setSelectedCategory(cat);
+            setPage(1);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [searchParams]);
+
+    const selectCategory = (slug) => {
+        setSelectedCategory(slug);
+        setPage(1);
+        if (slug) {
+            setSearchParams({ category: slug });
+        } else {
+            setSearchParams({});
+        }
+    };
 
     // Fetch hero slides and tagline from API
     useEffect(() => {
@@ -73,6 +96,7 @@ export default function HomePage() {
                 ]);
                 if (slidesRes.data.slides && slidesRes.data.slides.length > 0) {
                     setHeroSlides(slidesRes.data.slides);
+                    setHeroIndex(0);
                 }
                 if (settingsRes.data.settings?.hero_tagline) {
                     setHeroTagline(settingsRes.data.settings.hero_tagline);
@@ -86,6 +110,7 @@ export default function HomePage() {
 
     // Hero auto-rotation
     useEffect(() => {
+        if (heroSlides.length <= 1) return;
         const interval = setInterval(() => {
             setHeroIndex((prev) => (prev + 1) % heroSlides.length);
         }, 5000);
@@ -146,6 +171,8 @@ export default function HomePage() {
         }
     };
 
+    const safeIndex = heroSlides.length ? heroIndex % heroSlides.length : 0;
+
     return (
         <div>
             {/* ════════════════════════════════════════ */}
@@ -174,7 +201,7 @@ export default function HomePage() {
                             backgroundImage: `url(${slide.image_url || slide.image})`,
                             backgroundSize: 'cover',
                             backgroundPosition: 'center',
-                            opacity: i === heroIndex ? 1 : 0,
+                            opacity: i === safeIndex ? 1 : 0,
                             transition: 'opacity 1.5s cubic-bezier(0.25, 0.1, 0.25, 1)',
                             transform: 'scale(1.05)',
                         }}
@@ -219,7 +246,7 @@ export default function HomePage() {
                     </div>
 
                     <h1
-                        key={heroIndex}
+                        key={safeIndex}
                         style={{
                             fontSize: 'clamp(2.5rem, 6vw, 4.5rem)',
                             fontWeight: 800,
@@ -229,11 +256,11 @@ export default function HomePage() {
                             animation: 'fadeInUp 0.6s ease-out',
                         }}
                     >
-                        {heroSlides[heroIndex].title}
+                        {heroSlides[safeIndex].title}
                     </h1>
 
                     <p
-                        key={`p-${heroIndex}`}
+                        key={`p-${safeIndex}`}
                         style={{
                             fontSize: 'clamp(1rem, 2vw, 1.375rem)',
                             fontWeight: 400,
@@ -244,7 +271,7 @@ export default function HomePage() {
                             animation: 'fadeInUp 0.6s ease-out 0.1s both',
                         }}
                     >
-                        {heroSlides[heroIndex].subtitle}
+                        {heroSlides[safeIndex].subtitle}
                     </p>
 
                     <div
@@ -303,11 +330,11 @@ export default function HomePage() {
                             key={i}
                             onClick={() => setHeroIndex(i)}
                             style={{
-                                width: i === heroIndex ? '2rem' : '0.5rem',
+                                width: i === safeIndex ? '2rem' : '0.5rem',
                                 height: '0.5rem',
                                 borderRadius: '9999px',
                                 border: 'none',
-                                backgroundColor: i === heroIndex ? 'white' : 'rgba(255,255,255,0.4)',
+                                backgroundColor: i === safeIndex ? 'white' : 'rgba(255,255,255,0.4)',
                                 cursor: 'pointer',
                                 transition: 'all 0.3s ease',
                                 padding: 0,
@@ -480,8 +507,7 @@ export default function HomePage() {
                             <button
                                 key={cat.name}
                                 onClick={() => {
-                                    setSelectedCategory(cat.slug);
-                                    setPage(1);
+                                    selectCategory(cat.slug);
                                 }}
                                 style={{
                                     display: 'flex',
@@ -677,6 +703,54 @@ export default function HomePage() {
                                                 >
                                                     {product.category}
                                                 </span>
+                                                {/* Wishlist button */}
+                                                <button
+                                                    onClick={(e) => {
+                                                        e.preventDefault();
+                                                        if (!user) {
+                                                            window.location.href = '/login';
+                                                            return;
+                                                        }
+                                                        toggle(product.id);
+                                                    }}
+                                                    title={
+                                                        isInWishlist(product.id)
+                                                            ? 'Remove from wishlist'
+                                                            : 'Save to wishlist'
+                                                    }
+                                                    style={{
+                                                        position: 'absolute',
+                                                        top: '0.75rem',
+                                                        right: '0.75rem',
+                                                        width: '2.25rem',
+                                                        height: '2.25rem',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        backgroundColor: 'rgba(255,255,255,0.9)',
+                                                        backdropFilter: 'blur(10px)',
+                                                        border: 'none',
+                                                        borderRadius: '50%',
+                                                        cursor: 'pointer',
+                                                        color: isInWishlist(product.id) ? '#ff2d55' : 'var(--text-secondary)',
+                                                        transition: 'all 0.18s ease',
+                                                        boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                                                    }}
+                                                    aria-label="Toggle wishlist"
+                                                >
+                                                    <svg
+                                                        width="18"
+                                                        height="18"
+                                                        viewBox="0 0 24 24"
+                                                        fill={isInWishlist(product.id) ? 'currentColor' : 'none'}
+                                                        stroke="currentColor"
+                                                        strokeWidth="1.8"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                    >
+                                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                                                    </svg>
+                                                </button>
                                                 {/* Featured Badge */}
                                                 {product.is_featured && (
                                                     <span

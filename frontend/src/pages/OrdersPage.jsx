@@ -25,14 +25,29 @@ const formatINR = (amount) => {
 export default function OrdersPage() {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [page, setPage] = useState(1);
+    const [pagination, setPagination] = useState(null);
+    const [status, setStatus] = useState('');
 
-    useEffect(() => {
+    const loadOrders = () => {
+        setLoading(true);
         ordersAPI
-            .getAll()
-            .then((res) => setOrders(res.data.orders))
+            .getAll({ page, limit: 10, status: status || undefined })
+            .then((res) => {
+                setOrders(res.data.orders || []);
+                setPagination(res.data.pagination || null);
+            })
             .catch(() => { })
             .finally(() => setLoading(false));
-    }, []);
+    };
+
+    useEffect(() => {
+        loadOrders();
+    }, [page, status]);
+
+    useEffect(() => {
+        setPage(1);
+    }, [status]);
 
     if (loading) {
         return (
@@ -64,6 +79,46 @@ export default function OrdersPage() {
             <h1 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: '2rem', letterSpacing: '-0.03em' }}>
                 My Orders
             </h1>
+
+            {/* Status filter */}
+            <div
+                style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    marginBottom: '1.5rem',
+                    flexWrap: 'wrap',
+                }}
+            >
+                {['', 'pending', 'confirmed', 'shipped', 'delivered', 'cancelled'].map((s) => (
+                    <button
+                        key={s || 'all'}
+                        onClick={() => setStatus(s)}
+                        style={{
+                            padding: '0.375rem 0.875rem',
+                            borderRadius: '9999px',
+                            border: '1px solid',
+                            borderColor:
+                                status === s ? 'var(--primary)' : 'var(--border-light)',
+                            backgroundColor:
+                                status === s
+                                    ? 'rgba(26, 138, 63, 0.08)'
+                                    : 'transparent',
+                            color:
+                                status === s
+                                    ? 'var(--primary)'
+                                    : 'var(--text-secondary)',
+                            fontWeight: 600,
+                            fontSize: '0.8125rem',
+                            textTransform: 'capitalize',
+                            cursor: 'pointer',
+                            transition: 'all 0.18s ease',
+                        }}
+                    >
+                        {s || 'All'}
+                    </button>
+                ))}
+            </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 {orders.map((order, index) => {
@@ -170,6 +225,39 @@ export default function OrdersPage() {
                     );
                 })}
             </div>
+
+            {/* Pagination */}
+            {pagination && pagination.totalPages > 1 && (
+                <div
+                    style={{
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        marginTop: '2rem',
+                    }}
+                >
+                    <button
+                        className="btn btn-secondary btn-sm"
+                        disabled={page <= 1}
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        style={{ borderRadius: '9999px' }}
+                    >
+                        ← Prev
+                    </button>
+                    <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+                        Page {pagination.page} of {pagination.totalPages}
+                    </span>
+                    <button
+                        className="btn btn-secondary btn-sm"
+                        disabled={page >= pagination.totalPages}
+                        onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
+                        style={{ borderRadius: '9999px' }}
+                    >
+                        Next →
+                    </button>
+                </div>
+            )}
         </div>
     );
 }

@@ -33,7 +33,7 @@ services:
       DATABASE_URL: postgresql://${DB_USER:-axomdana_user}:${DB_PASSWORD:?}@postgres:5432/${DB_NAME:-axomdana_db}
       JWT_SECRET: ${JWT_SECRET:?JWT secret is required}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
-      CORS_ORIGINS: ${CORS_ORIGINS:-https://axomdana.com,https://www.axomdana.com}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://axomdana.com,https://www.axomdana.com,https://axomdana.in,https://www.axomdana.in}
     volumes:
       - uploads:/app/uploads
     depends_on:

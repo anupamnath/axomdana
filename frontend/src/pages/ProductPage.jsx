@@ -8,6 +8,7 @@ import {
 } from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { useWishlist } from '../context/WishlistContext';
 import StarRating from '../components/StarRating';
 
 // Helper: get effective selling price (wholesale_price if set, else price)
@@ -71,6 +72,8 @@ export default function ProductPage() {
 
     const { addToCart } = useCart();
     const { user } = useAuth();
+    const { isInWishlist, toggle } = useWishlist();
+    const [sort, setSort] = useState('recent');
 
     useEffect(() => {
         setLoading(true);
@@ -93,6 +96,7 @@ export default function ProductPage() {
                 const res = await reviewsAPI.getByProduct(product.id, {
                     page: reviewsPage,
                     limit: 5,
+                    sort,
                 });
                 setReviews(res.data.reviews || []);
                 setReviewSummary(res.data.summary || null);
@@ -104,7 +108,7 @@ export default function ProductPage() {
             }
         };
         load();
-    }, [product, reviewsPage]);
+    }, [product, reviewsPage, sort]);
 
     // Check eligibility for verified buyer review
     useEffect(() => {
@@ -166,6 +170,37 @@ export default function ProductPage() {
         });
     };
 
+    const handleWishlistToggle = async () => {
+        if (!user) {
+            navigate('/login');
+            return;
+        }
+        await toggle(product.id);
+    };
+
+    const handleHelpful = async (review) => {
+        if (!user) {
+            navigate('/login');
+            return;
+        }
+        try {
+            const res = await reviewsAPI.helpful(review.id);
+            setReviews((prev) =>
+                prev.map((r) =>
+                    r.id === review.id
+                        ? {
+                              ...r,
+                              helpful_count: res.data.helpful_count,
+                              voted: res.data.helpful,
+                          }
+                        : r
+                )
+            );
+        } catch (err) {
+            console.error('Helpful vote error:', err);
+        }
+    };
+
     const handleReviewImageUpload = async (e) => {
         const files = Array.from(e.target.files || []);
         if (files.length === 0) return;
@@ -186,7 +221,7 @@ export default function ProductPage() {
                 const fd = new FormData();
                 fd.append('image', file);
                 const res = await uploadAPI.uploadImage(fd);
-                urls.push(res.data.url);
+                urls.push(res.data.image_url || res.data.url);
             }
             setReviewForm((f) => ({ ...f, images: urls }));
         } catch (err) {
@@ -290,7 +325,7 @@ export default function ProductPage() {
             fd.append('image', file);
             const upRes = await uploadAPI.uploadImage(fd);
             await deliveryImagesAPI.submit({
-                image_url: upRes.data.url,
+                image_url: upRes.data.image_url || upRes.data.url,
                 product_id: product.id,
                 caption: deliveryForm.caption.trim() || null,
                 customer_name:
@@ -797,6 +832,24 @@ export default function ProductPage() {
                                 >
                                     ⚡ Buy Now
                                 </button>
+                                <button
+                                    className="btn btn-secondary btn-lg"
+                                    onClick={handleWishlistToggle}
+                                    style={{
+                                        flex: 1,
+                                        minWidth: '120px',
+                                        padding: '1rem 1.5rem',
+                                        fontSize: '1.0625rem',
+                                        borderRadius: '9999px',
+                                    }}
+                                    title={
+                                        isInWishlist(product.id)
+                                            ? 'Remove from wishlist'
+                                            : 'Save to wishlist'
+                                    }
+                                >
+                                    {isInWishlist(product.id) ? '♥ Saved' : '♡ Wishlist'}
+                                </button>
                             </div>
                         </>
                     ) : (
@@ -928,6 +981,62 @@ export default function ProductPage() {
                         >
                             Customer Reviews
                         </h2>
+
+                        {totalReviews > 0 && (
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '0.5rem',
+                                    marginBottom: '1.5rem',
+                                    fontSize: '0.8125rem',
+                                    flexWrap: 'wrap',
+                                }}
+                            >
+                                <span
+                                    style={{
+                                        color: 'var(--text-secondary)',
+                                        fontWeight: 600,
+                                    }}
+                                >
+                                    Sort:
+                                </span>
+                                {['recent', 'helpful'].map((s) => (
+                                    <button
+                                        key={s}
+                                        onClick={() => {
+                                            setReviewsPage(1);
+                                            setSort(s);
+                                        }}
+                                        style={{
+                                            padding: '0.375rem 0.875rem',
+                                            borderRadius: '9999px',
+                                            border: '1px solid',
+                                            borderColor:
+                                                sort === s
+                                                    ? 'var(--primary)'
+                                                    : 'var(--border-light)',
+                                            backgroundColor:
+                                                sort === s
+                                                    ? 'rgba(26, 138, 63, 0.08)'
+                                                    : 'transparent',
+                                            color:
+                                                sort === s
+                                                    ? 'var(--primary)'
+                                                    : 'var(--text-secondary)',
+                                            fontWeight: 600,
+                                            fontSize: '0.8125rem',
+                                            cursor: 'pointer',
+                                            transition: 'all 0.18s ease',
+                                        }}
+                                    >
+                                        {s === 'recent'
+                                            ? 'Most Recent'
+                                            : 'Most Helpful'}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
 
                         {totalReviews > 0 ? (
                             <div
@@ -1693,6 +1802,49 @@ export default function ProductPage() {
                                                 ))}
                                             </div>
                                         )}
+                                        <div
+                                            style={{
+                                                display: 'flex',
+                                                justifyContent: 'space-between',
+                                                alignItems: 'center',
+                                                marginTop: '0.875rem',
+                                                paddingTop: '0.75rem',
+                                                borderTop:
+                                                    '1px solid var(--border-light)',
+                                            }}
+                                        >
+                                            <button
+                                                onClick={() => handleHelpful(r)}
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: '0.375rem',
+                                                    padding:
+                                                        '0.375rem 0.75rem',
+                                                    borderRadius: '9999px',
+                                                    border:
+                                                        '1px solid var(--border-light)',
+                                                    backgroundColor: r.voted
+                                                        ? 'rgba(26, 138, 63, 0.08)'
+                                                        : 'transparent',
+                                                    color: r.voted
+                                                        ? 'var(--primary)'
+                                                        : 'var(--text-secondary)',
+                                                    fontSize: '0.8125rem',
+                                                    fontWeight: 600,
+                                                    cursor: 'pointer',
+                                                    transition:
+                                                        'all 0.18s ease',
+                                                }}
+                                                title="Was this review helpful?"
+                                            >
+                                                <span>👍</span>
+                                                <span>
+                                                    Helpful (
+                                                    {r.helpful_count || 0})
+                                                </span>
+                                            </button>
+                                        </div>
                                     </div>
                                 ))}
 

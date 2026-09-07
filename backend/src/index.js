@@ -14,6 +14,8 @@ const uploadRoutes = require('./routes/upload');
 const publicRoutes = require('./routes/public');
 const reviewRoutes = require('./routes/reviews');
 const deliveryImageRoutes = require('./routes/deliveryImages');
+const wishlistRoutes = require('./routes/wishlist');
+const addressRoutes = require('./routes/addresses');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -28,7 +30,7 @@ app.use(helmet());
 
 // CORS: Restrict to known origins in production
 const allowedOrigins = process.env.NODE_ENV === 'production'
-    ? (process.env.CORS_ORIGINS || 'https://axomdana.com,https://www.axomdana.com').split(',')
+    ? (process.env.CORS_ORIGINS || 'https://axomdana.com,https://www.axomdana.com,https://axomdana.in,https://www.axomdana.in').split(',')
     : ['http://localhost:3000', 'http://localhost:5173', 'http://localhost'];
 
 app.use(cors({
@@ -77,6 +79,18 @@ app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+// Short cache headers on genuinely public GET endpoints (products, categories,
+// hero slides, public settings, approved delivery images) so nginx/browsers can
+// reuse them. Everything else — admin, cart, orders, wishlist, addresses, auth
+// and per-user review responses — stays uncached.
+const PUBLIC_CACHE_PATHS = ['/products', '/hero-slides', '/settings/public', '/delivery-images'];
+app.use('/api', (req, res, next) => {
+    if (req.method === 'GET' && PUBLIC_CACHE_PATHS.some((p) => req.path.startsWith(p))) {
+        res.setHeader('Cache-Control', 'public, max-age=60');
+    }
+    next();
+});
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
@@ -86,6 +100,8 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/delivery-images', deliveryImageRoutes);
+app.use('/api/wishlist', wishlistRoutes);
+app.use('/api/addresses', addressRoutes);
 app.use('/api', publicRoutes);
 
 // 404 handler

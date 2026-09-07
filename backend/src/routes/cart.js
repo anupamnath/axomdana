@@ -43,10 +43,20 @@ router.post(
         const { product_id, quantity } = req.body;
 
         try {
-            // Check product exists and has stock
-            const product = await db.query('SELECT id, stock FROM products WHERE id = $1', [product_id]);
-            if (product.rows.length === 0) {
+            // Get product with category
+            const prodResult = await db.query('SELECT id, name, category, stock FROM products WHERE id = $1', [product_id]);
+            if (prodResult.rows.length === 0) {
                 return res.status(404).json({ error: 'Product not found.' });
+            }
+            const prod = prodResult.rows[0];
+
+            // Look up category MOQ
+            const categoryResult = await db.query('SELECT moq FROM categories WHERE name = $1', [prod.category]);
+            const moq = categoryResult.rows.length > 0 ? categoryResult.rows[0].moq : 1;
+
+            // Validate minimum quantity based on category MOQ
+            if (quantity < moq) {
+                return res.status(400).json({ error: `Minimum quantity for ${prod.category} is ${moq} bag(s).` });
             }
 
             // Check if item already in cart
@@ -58,7 +68,7 @@ router.post(
             if (existing.rows.length > 0) {
                 // Update quantity
                 const newQty = existing.rows[0].quantity + quantity;
-                if (newQty > product.rows[0].stock) {
+                if (newQty > prod.stock) {
                     return res.status(400).json({ error: 'Not enough stock available.' });
                 }
                 await db.query(
@@ -66,7 +76,7 @@ router.post(
                     [newQty, existing.rows[0].id]
                 );
             } else {
-                if (quantity > product.rows[0].stock) {
+                if (quantity > prod.stock) {
                     return res.status(400).json({ error: 'Not enough stock available.' });
                 }
                 await db.query(

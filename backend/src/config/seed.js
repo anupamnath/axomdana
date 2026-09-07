@@ -6,14 +6,20 @@ const seed = async () => {
 
     try {
         // Seed admin user
-        const hashedPassword = await bcrypt.hash('#Teemo1234', 10);
+        // Password comes from ADMIN_PASSWORD env (falls back to a dev default).
+        // NOTE: existing admin accounts keep their password — this only applies
+        // to first-time creation or when ADMIN_PASSWORD is explicitly set.
+        const adminPassword = process.env.ADMIN_PASSWORD || '#Teemo1234';
+        const hashedPassword = await bcrypt.hash(adminPassword, 10);
+        const adminEmail = process.env.ADMIN_EMAIL || 'admin@axomdana.in';
+        const adminName = process.env.ADMIN_NAME || 'Admin';
         await db.query(
             `INSERT INTO users (name, email, password, is_admin)
-             VALUES ($1, $2, $3, $4)
-             ON CONFLICT (email) DO UPDATE SET password = $3, is_admin = $4`,
-            ['Admin', 'admin@axomdana.in', hashedPassword, true]
+             VALUES ($1, $2, $3, TRUE)
+             ON CONFLICT (email) DO UPDATE SET is_admin = TRUE`,
+            [adminName, adminEmail, hashedPassword]
         );
-        console.log('Admin user seeded successfully.');
+        console.log('Admin user ensured (password preserved unless first run).');
 
         // Seed animal feed / livestock feed products
         const products = [
@@ -145,6 +151,16 @@ const seed = async () => {
             },
         ];
 
+        const defaultCategories = [...new Set(products.map((p) => p.category).filter(Boolean))].map((name) => ({ name, moq: 1 }));
+        for (const c of defaultCategories) {
+            await db.query(
+                `INSERT INTO categories (name, moq)
+         VALUES ($1, $2)
+         ON CONFLICT (name) DO NOTHING`,
+                [c.name, c.moq]
+            );
+        }
+
         for (const p of products) {
             await db.query(
                 `INSERT INTO products (name, slug, description, price, mrp, wholesale_price, is_featured, image_url, category, stock)
@@ -213,7 +229,7 @@ const seed = async () => {
         ];
 
         // Get admin user id
-        const adminRes = await db.query("SELECT id FROM users WHERE email = 'admin@axomdana.in' LIMIT 1");
+        const adminRes = await db.query("SELECT id FROM users WHERE email = $1 LIMIT 1", [adminEmail]);
         const adminId = adminRes.rows[0]?.id;
         if (adminId) {
             for (const r of sampleReviews) {

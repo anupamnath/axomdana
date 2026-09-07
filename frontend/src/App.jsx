@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import HomePage from './pages/HomePage';
@@ -8,15 +9,19 @@ import OrdersPage from './pages/OrdersPage';
 import OrderDetailPage from './pages/OrderDetailPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import WishlistPage from './pages/WishlistPage';
+import AccountPage from './pages/AccountPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 import AdminLayout from './components/AdminLayout';
-import AdminDashboard from './pages/admin/AdminDashboard';
-import AdminProducts from './pages/admin/AdminProducts';
-import AdminUsers from './pages/admin/AdminUsers';
-import AdminOrders from './pages/admin/AdminOrders';
-import AdminSettings from './pages/admin/AdminSettings';
-import AdminReviews from './pages/admin/AdminReviews';
+
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const AdminProducts = lazy(() => import('./pages/admin/AdminProducts'));
+const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
+const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'));
+const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
+const AdminReviews = lazy(() => import('./pages/admin/AdminReviews'));
+const AdminCategories = lazy(() => import('./pages/admin/AdminCategories'));
 
 export default function App() {
     return (
@@ -60,14 +65,32 @@ export default function App() {
                             </ProtectedRoute>
                         }
                     />
+                    <Route
+                        path="/wishlist"
+                        element={
+                            <ProtectedRoute>
+                                <WishlistPage />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/account"
+                        element={
+                            <ProtectedRoute>
+                                <AccountPage />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                    {/* Admin Routes */}
+                    {/* Admin Routes (lazy-loaded) */}
                     <Route
                         path="/admin"
                         element={
                             <AdminRoute>
                                 <AdminLayout>
-                                    <AdminDashboard />
+                                    <Suspense fallback={<div style={{ padding: '3rem', textAlign: 'center' }}>Loading...</div>}>
+                                        <AdminDashboard />
+                                    </Suspense>
                                 </AdminLayout>
                             </AdminRoute>
                         }
@@ -77,7 +100,9 @@ export default function App() {
                         element={
                             <AdminRoute>
                                 <AdminLayout>
-                                    <AdminProducts />
+                                    <Suspense fallback={<div style={{ padding: '3rem', textAlign: 'center' }}>Loading...</div>}>
+                                        <AdminProducts />
+                                    </Suspense>
                                 </AdminLayout>
                             </AdminRoute>
                         }
@@ -87,7 +112,9 @@ export default function App() {
                         element={
                             <AdminRoute>
                                 <AdminLayout>
-                                    <AdminUsers />
+                                    <Suspense fallback={<div style={{ padding: '3rem', textAlign: 'center' }}>Loading...</div>}>
+                                        <AdminUsers />
+                                    </Suspense>
                                 </AdminLayout>
                             </AdminRoute>
                         }
@@ -97,7 +124,9 @@ export default function App() {
                         element={
                             <AdminRoute>
                                 <AdminLayout>
-                                    <AdminOrders />
+                                    <Suspense fallback={<div style={{ padding: '3rem', textAlign: 'center' }}>Loading...</div>}>
+                                        <AdminOrders />
+                                    </Suspense>
                                 </AdminLayout>
                             </AdminRoute>
                         }
@@ -107,7 +136,9 @@ export default function App() {
                         element={
                             <AdminRoute>
                                 <AdminLayout>
-                                    <AdminSettings />
+                                    <Suspense fallback={<div style={{ padding: '3rem', textAlign: 'center' }}>Loading...</div>}>
+                                        <AdminSettings />
+                                    </Suspense>
                                 </AdminLayout>
                             </AdminRoute>
                         }
@@ -117,7 +148,21 @@ export default function App() {
                         element={
                             <AdminRoute>
                                 <AdminLayout>
-                                    <AdminReviews />
+                                    <Suspense fallback={<div style={{ padding: '3rem', textAlign: 'center' }}>Loading...</div>}>
+                                        <AdminReviews />
+                                    </Suspense>
+                                </AdminLayout>
+                            </AdminRoute>
+                        }
+                    />
+                    <Route
+                        path="/admin/categories"
+                        element={
+                            <AdminRoute>
+                                <AdminLayout>
+                                    <Suspense fallback={<div style={{ padding: "3rem", textAlign: "center" }}>Loading...</div>}>
+                                        <AdminCategories />
+                                    </Suspense>
                                 </AdminLayout>
                             </AdminRoute>
                         }

@@ -5,6 +5,7 @@ import { adminAPI } from '../../services/api';
 export default function AdminDashboard() {
     const [stats, setStats] = useState(null);
     const [recentOrders, setRecentOrders] = useState([]);
+    const [lowStockProducts, setLowStockProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
@@ -14,6 +15,7 @@ export default function AdminDashboard() {
                 const res = await adminAPI.getDashboard();
                 setStats(res.data.stats);
                 setRecentOrders(res.data.recentOrders || []);
+                setLowStockProducts(res.data.lowStockProducts || []);
             } catch (err) {
                 setError('Failed to load dashboard data.');
                 console.error(err);
@@ -39,6 +41,29 @@ export default function AdminDashboard() {
         { label: 'Total Revenue', value: `₹${(stats?.totalRevenue || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`, link: '/admin/orders', color: '#bf5af2' },
     ];
 
+    const alerts = [];
+    if ((stats?.pendingReviews || 0) > 0) {
+        alerts.push({
+            text: `${stats.pendingReviews} review(s) awaiting moderation`,
+            link: '/admin/reviews',
+            color: '#0071e3',
+        });
+    }
+    if ((stats?.pendingPayments || 0) > 0) {
+        alerts.push({
+            text: `${stats.pendingPayments} order(s) with pending payment`,
+            link: '/admin/orders',
+            color: '#ff9f0a',
+        });
+    }
+    if ((stats?.lowStockCount || 0) > 0) {
+        alerts.push({
+            text: `${stats.lowStockCount} product(s) low on stock`,
+            link: '/admin/products',
+            color: '#ff453a',
+        });
+    }
+
     const statusColors = {
         pending: '#ff9f0a',
         confirmed: '#0071e3',
@@ -58,6 +83,38 @@ export default function AdminDashboard() {
             {error && (
                 <div style={{ padding: '0.75rem 1rem', backgroundColor: '#fff2f0', border: '1px solid #ffccc7', borderRadius: '8px', color: '#ff453a', marginBottom: '1.5rem' }}>
                     {error}
+                </div>
+            )}
+
+            {/* Alerts */}
+            {alerts.length > 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem', marginBottom: '1.5rem' }}>
+                    {alerts.map((alert) => (
+                        <Link
+                            key={alert.text}
+                            to={alert.link}
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '0.625rem',
+                                padding: '0.75rem 1rem',
+                                backgroundColor: `${alert.color}12`,
+                                border: `1px solid ${alert.color}45`,
+                                borderRadius: '10px',
+                                color: alert.color,
+                                textDecoration: 'none',
+                                fontSize: '0.875rem',
+                                fontWeight: 600,
+                                transition: 'all 0.18s ease',
+                            }}
+                            onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.85')}
+                            onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
+                        >
+                            <span>⚠️</span>
+                            <span>{alert.text}</span>
+                            <span style={{ marginLeft: 'auto', fontSize: '0.8125rem' }}>View →</span>
+                        </Link>
+                    ))}
                 </div>
             )}
 
@@ -154,6 +211,55 @@ export default function AdminDashboard() {
                     </div>
                 )}
             </div>
+            {/* Low Stock Products */}
+            {lowStockProducts.length > 0 && (
+                <div style={{ backgroundColor: 'white', border: '1px solid var(--border)', borderRadius: '12px', overflow: 'hidden', marginTop: '1.5rem' }}>
+                    <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <h2 style={{ fontSize: '1rem', fontWeight: 600, margin: 0, color: '#ff453a' }}>
+                            ⚠️ Low Stock Products
+                        </h2>
+                        <Link to="/admin/products" style={{ fontSize: '0.8125rem', color: '#0071e3', textDecoration: 'none' }}>
+                            View All
+                        </Link>
+                    </div>
+                    <div style={{ overflowX: 'auto' }}>
+                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8125rem' }}>
+                            <thead>
+                                <tr style={{ borderBottom: '1px solid var(--border)', backgroundColor: 'var(--bg-secondary)' }}>
+                                    <th style={{ padding: '0.75rem 1.25rem', textAlign: 'left', fontWeight: 600, color: 'var(--text-secondary)' }}>Product</th>
+                                    <th style={{ padding: '0.75rem 1.25rem', textAlign: 'left', fontWeight: 600, color: 'var(--text-secondary)' }}>Category</th>
+                                    <th style={{ padding: '0.75rem 1.25rem', textAlign: 'right', fontWeight: 600, color: 'var(--text-secondary)' }}>Stock</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {lowStockProducts.map((p) => (
+                                    <tr key={p.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                                        <td style={{ padding: '0.75rem 1.25rem' }}>
+                                            <Link to={`/admin/products`} style={{ color: '#0071e3', textDecoration: 'none', fontWeight: 500 }}>
+                                                {p.name}
+                                            </Link>
+                                        </td>
+                                        <td style={{ padding: '0.75rem 1.25rem', color: 'var(--text-secondary)' }}>{p.category}</td>
+                                        <td style={{ padding: '0.75rem 1.25rem', textAlign: 'right' }}>
+                                            <span style={{
+                                                display: 'inline-block',
+                                                padding: '0.125rem 0.5rem',
+                                                borderRadius: '980px',
+                                                fontSize: '0.75rem',
+                                                fontWeight: 700,
+                                                backgroundColor: p.stock <= 0 ? '#ff453a20' : '#ff9f0a20',
+                                                color: p.stock <= 0 ? '#ff453a' : '#ff9f0a',
+                                            }}>
+                                                {p.stock <= 0 ? 'OUT OF STOCK' : `${p.stock} left`}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
