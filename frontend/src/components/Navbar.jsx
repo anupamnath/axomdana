@@ -16,7 +16,7 @@ export default function Navbar() {
     const [q, setQ] = useState('');
     const [menu, setMenu] = useState(false);
     useEffect(() => {
-        productsAPI.getCategories().then((r) => setCats(r.data.categories || [])).catch(() => {});
+        productsAPI.getCategories().then((r) => setCats((r.data.categories || []).map((c) => typeof c === 'string' ? { name: c } : c))).catch(() => {});
         publicAPI.getSettings().then((r) => setSettings(r.data.settings || {})).catch(() => {});
     }, []);
     const search = (e) => { e.preventDefault(); nav(`/shop?q=${encodeURIComponent(q)}`); };
