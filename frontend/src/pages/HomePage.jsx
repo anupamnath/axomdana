@@ -28,7 +28,7 @@ export default function HomePage() {
             couponsAPI.active().catch(() => ({ data: {} })),
         ]).then(([p, c, h, d, cp]) => {
             setProducts(p.data.products || []);
-            setCats(c.data.categories || []);
+            setCats((c.data.categories || []).map((x) => typeof x === 'string' ? { name: x } : x));
             setSlides(h.data.slides || []);
             setPhotos(d.data.images || d.data.deliveryImages || []);
             setCoupons(cp.data.coupons || []);
