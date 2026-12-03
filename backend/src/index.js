@@ -16,6 +16,9 @@ const reviewRoutes = require('./routes/reviews');
 const deliveryImageRoutes = require('./routes/deliveryImages');
 const wishlistRoutes = require('./routes/wishlist');
 const addressRoutes = require('./routes/addresses');
+const couponRoutes = require('./routes/coupons');
+const trackRoutes = require('./routes/track');
+const adminExtraRoutes = require('./routes/adminExtra');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -53,7 +56,7 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 // Global rate limiter: 100 requests per 15 minutes per IP
 const globalLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100,
+    max: parseInt(process.env.RATE_LIMIT_MAX || '600', 10),
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: 'Too many requests, please try again later.' },
@@ -63,7 +66,7 @@ app.use('/api', globalLimiter);
 // Auth rate limiter: stricter limits for login/register (10 attempts per 15 min)
 const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 10,
+    max: parseInt(process.env.AUTH_RATE_LIMIT_MAX || '30', 10),
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: 'Too many login attempts, please try again later.' },
@@ -97,12 +100,24 @@ app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/admin', adminExtraRoutes);
+app.use('/api/coupons', couponRoutes);
+app.use('/api/track', trackRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/delivery-images', deliveryImageRoutes);
 app.use('/api/wishlist', wishlistRoutes);
 app.use('/api/addresses', addressRoutes);
 app.use('/api', publicRoutes);
+
+// Optional: serve built frontend (SERVE_FRONTEND=true) for single-process deploys
+if (process.env.SERVE_FRONTEND === 'true') {
+    const distPath = path.join(__dirname, '..', '..', 'frontend', 'dist');
+    app.use(express.static(distPath));
+    app.get(/^\/(?!api|uploads).*/, (req, res) => {
+        res.sendFile(path.join(distPath, 'index.html'));
+    });
+}
 
 // 404 handler
 app.use((req, res) => {
