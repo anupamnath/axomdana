@@ -4,6 +4,8 @@ const { body, validationResult } = require('express-validator');
 const db = require('../config/database');
 const { requireAdmin } = require('../middleware/admin');
 const { sendOrderConfirmation, sendOrderStatusUpdate } = require('../utils/email');
+const { generateInvoice } = require('../utils/invoice');
+const { fetchOrderFull, addOrderEvent, STATUSES } = require('../utils/helpers');
 
 const router = express.Router();
 
@@ -484,57 +486,48 @@ router.get('/orders/:id', async (req, res) => {
     }
 });
 
-// PUT /api/admin/orders/:id/status - Update order status
+// PUT /api/admin/orders/:id/status - Update order status (tracking event + email)
 router.put(
     '/orders/:id/status',
     [
-        body('status')
-            .trim()
-            .notEmpty()
-            .isIn(['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'])
-            .withMessage('Invalid status value'),
+        body('status').trim().isIn(STATUSES).withMessage('Invalid status value'),
+        body('note').optional().trim(),
+        body('notify').optional().isBoolean(),
+        body('cancel_reason').optional().trim(),
     ],
     async (req, res) => {
         const errors = validationResult(req);
-        if (!errors.isEmpty()) {
-            return res.status(400).json({ errors: errors.array() });
-        }
-
+        if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
         const { id } = req.params;
-        const { status } = req.body;
-
+        const { status, note, notify = true, cancel_reason } = req.body;
         try {
             const existing = await db.query('SELECT * FROM orders WHERE id = $1', [id]);
-            if (existing.rows.length === 0) {
-                return res.status(404).json({ error: 'Order not found.' });
+            if (existing.rows.length === 0) return res.status(404).json({ error: 'Order not found.' });
+            const prev = existing.rows[0];
+            if (prev.status === status) return res.status(400).json({ error: `Order is already ${status}.` });
+            if (status === 'cancelled' && prev.status !== 'cancelled') {
+                const items = await db.query('SELECT product_id, quantity FROM order_items WHERE order_id = $1', [id]);
+                for (const item of items.rows) await db.query('UPDATE products SET stock = stock + $1 WHERE id = $2', [item.quantity, item.product_id]);
             }
-
-            // If cancelling, restore stock
-            if (status === 'cancelled' && existing.rows[0].status !== 'cancelled') {
-                const items = await db.query(
-                    'SELECT product_id, quantity FROM order_items WHERE order_id = $1',
-                    [id]
-                );
-                for (const item of items.rows) {
-                    await db.query('UPDATE products SET stock = stock + $1 WHERE id = $2', [
-                        item.quantity,
-                        item.product_id,
-                    ]);
-                }
-            }
-
-            const result = await db.query(
-                'UPDATE orders SET status = $1, updated_at = NOW() WHERE id = $2 RETURNING *',
-                [status, id]
+            await db.query(
+                `UPDATE orders SET status = $1, updated_at = NOW(),
+                    delivered_at = CASE WHEN $1 = 'delivered' THEN NOW() ELSE delivered_at END,
+                    cancel_reason = CASE WHEN $1 = 'cancelled' THEN $2 ELSE cancel_reason END
+                 WHERE id = $3`,
+                [status, cancel_reason || note || null, id]
             );
-
-            res.json({ order: result.rows[0] });
+            await addOrderEvent(id, status, note || null, 'admin');
+            const order = await fetchOrderFull(id);
+            let emailResult = null;
+            if (notify && order.email) emailResult = await sendOrderStatusUpdate(order, order.email, order.user_name);
+            res.json({ order, email: emailResult });
         } catch (err) {
             console.error('Update order status error:', err);
             res.status(500).json({ error: 'Server error.' });
         }
     }
 );
+
 
 // PUT /api/admin/orders/:id/remarks - Update order remarks
 router.put(
@@ -717,8 +710,10 @@ router.post('/orders/:id/send-confirmation', async (req, res) => {
             return res.status(404).json({ error: 'Order not found.' });
         }
 
-        const order = orderResult.rows[0];
-        const result = await sendOrderConfirmation(order, order.user_email, order.user_name);
+        const order = await fetchOrderFull(id);
+        let pdf = null;
+        try { pdf = await generateInvoice(order, { name: order.user_name, email: order.user_email }); } catch (_) { }
+        const result = await sendOrderConfirmation(order, order.email || order.user_email, order.user_name, pdf);
 
         if (result.success) {
             res.json({ message: 'Confirmation email sent successfully.', messageId: result.messageId });
