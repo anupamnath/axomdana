@@ -338,6 +338,35 @@ const seed = async () => {
             );
         }
 
+        // ── Pro defaults: store settings + welcome coupon (preserve existing values) ──
+        const defaultSettings = {
+            store_name: 'Axom Dana',
+            store_phone: '+91 98640 00000',
+            store_email: 'info@axomdana.in',
+            store_address: 'Beharbari, Guwahati, Assam, India',
+            store_url: 'https://axomdana.in',
+            store_hours: 'Mon–Sat, 9 AM – 7 PM',
+            gst_number: '',
+            gst_rate: '0',
+            shipping_fee: '0',
+            free_shipping_threshold: '0',
+            min_order_qty: '5',
+            announcement: '🌾 Free delivery across Assam on orders above ₹2,000 · Fresh feed, farm-direct prices!',
+            support_whatsapp: '919864000000',
+        };
+        for (const [key, value] of Object.entries(defaultSettings)) {
+            await db.query(
+                `INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING`,
+                [key, value]
+            );
+        }
+        await db.query(
+            `INSERT INTO coupons (code, description, type, value, min_order, max_discount, usage_limit, is_active)
+             VALUES ('WELCOME5', '5% off your first order (min ₹1,000)', 'percent', 5, 1000, 500, 1000, TRUE)
+             ON CONFLICT (code) DO NOTHING`
+        );
+        console.log('Pro defaults ensured (store settings + WELCOME5 coupon).');
+
         console.log('Seeding completed successfully.');
     } catch (err) {
         console.error('Seeding failed:', err);

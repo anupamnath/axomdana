@@ -1,450 +1,58 @@
-import { useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
-
+import { productsAPI, publicAPI } from '../services/api';
+import CartDrawer from './CartDrawer';
 export default function Navbar() {
     const { user, logout } = useAuth();
     const { cartCount } = useCart();
-    const { items: wishlistItems } = useWishlist();
-    const navigate = useNavigate();
-    const location = useLocation();
-    const [mobileOpen, setMobileOpen] = useState(false);
-    const [scrolled, setScrolled] = useState(false);
-    const [hovered, setHovered] = useState(null);
-
-    // Track scroll for elevated/frosted shadow
+    const { items } = useWishlist();
+    const nav = useNavigate();
+    const [cats, setCats] = useState([]);
+    const [settings, setSettings] = useState({});
+    const [cartOpen, setCartOpen] = useState(false);
+    const [q, setQ] = useState('');
+    const [menu, setMenu] = useState(false);
     useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 8);
-        onScroll();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => window.removeEventListener('scroll', onScroll);
+        productsAPI.getCategories().then((r) => setCats((r.data.categories || []).map((c) => typeof c === 'string' ? { name: c } : c))).catch(() => {});
+        publicAPI.getSettings().then((r) => setSettings(r.data.settings || {})).catch(() => {});
     }, []);
-
-    const handleLogout = () => {
-        logout();
-        navigate('/');
-    };
-
-    const isHome = location.pathname === '/';
-
-    // More transparent at top of page (especially on home with hero),
-    // more opaque + shadowed after scroll for legibility.
-    const baseAlpha = isHome ? 0.55 : 0.82;
-    const scrolledAlpha = isHome ? 0.86 : 0.94;
-    const alpha = scrolled ? scrolledAlpha : baseAlpha;
-    const borderAlpha = scrolled ? 0.18 : 0.08;
-
-    const linkStyle = (active = false) => ({
-        padding: '0.5rem 0.875rem',
-        fontSize: '0.8125rem',
-        fontWeight: active ? 600 : 500,
-        color: active ? 'var(--text)' : 'var(--text-secondary)',
-        textDecoration: 'none',
-        borderRadius: '980px',
-        transition: 'all 0.18s ease',
-        backgroundColor: active ? 'rgba(0, 0, 0, 0.04)' : 'transparent',
-    });
-
+    const search = (e) => { e.preventDefault(); nav(`/shop?q=${encodeURIComponent(q)}`); };
     return (
         <>
-            <nav
-                style={{
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: '3.75rem',
-                    backgroundColor: `rgba(255, 255, 255, ${alpha})`,
-                    backdropFilter: 'saturate(180%) blur(24px)',
-                    WebkitBackdropFilter: 'saturate(180%) blur(24px)',
-                    borderBottom: `1px solid rgba(15, 23, 42, ${borderAlpha})`,
-                    boxShadow: scrolled
-                        ? '0 4px 20px -8px rgba(15, 23, 42, 0.12)'
-                        : 'none',
-                    transition:
-                        'background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease',
-                    zIndex: 100,
-                }}
-            >
-                <div
-                    className="container"
-                    style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        height: '100%',
-                        maxWidth: '1200px',
-                    }}
-                >
-                    {/* Logo */}
-                    <Link
-                        to="/"
-                        onMouseEnter={() => setHovered('logo')}
-                        onMouseLeave={() => setHovered(null)}
-                        style={{
-                            fontSize: '1.1875rem',
-                            fontWeight: 700,
-                            color: 'var(--text)',
-                            textDecoration: 'none',
-                            letterSpacing: '-0.02em',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '0.5rem',
-                            transform:
-                                hovered === 'logo' ? 'scale(1.02)' : 'scale(1)',
-                            transition: 'transform 0.18s ease',
-                        }}
-                    >
-                        <svg
-                            width="30"
-                            height="30"
-                            viewBox="0 0 32 32"
-                            fill="none"
-                            aria-hidden="true"
-                        >
-                            <defs>
-                                <linearGradient
-                                    id="brand-grad"
-                                    x1="0"
-                                    y1="0"
-                                    x2="32"
-                                    y2="32"
-                                    gradientUnits="userSpaceOnUse"
-                                >
-                                    <stop offset="0" stopColor="#22a55a" />
-                                    <stop offset="1" stopColor="#0d6b30" />
-                                </linearGradient>
-                            </defs>
-                            <rect
-                                width="32"
-                                height="32"
-                                rx="9"
-                                fill="url(#brand-grad)"
-                            />
-                            <path
-                                d="M16 6c-3.3 0-6 2.7-6 6 0 3.5 2.4 6.9 6 12 3.6-5.1 6-8.5 6-12 0-3.3-2.7-6-6-6z"
-                                fill="white"
-                                opacity="0.96"
-                            />
-                            <path
-                                d="M14.5 13l1.5 1.5 1.5-1.5"
-                                stroke="#0d6b30"
-                                strokeWidth="1.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                fill="none"
-                            />
-                        </svg>
-                        <span style={{ fontWeight: 800 }}>Axom Dana</span>
-                    </Link>
-
-                    {/* Desktop Nav */}
-                    <div
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '0.15rem',
-                        }}
-                    >
-                        <Link
-                            to="/"
-                            style={linkStyle(location.pathname === '/')}
-                            onMouseEnter={(e) => {
-                                if (location.pathname !== '/') {
-                                    e.currentTarget.style.backgroundColor =
-                                        'rgba(0, 0, 0, 0.04)';
-                                    e.currentTarget.style.color = 'var(--text)';
-                                }
-                            }}
-                            onMouseLeave={(e) => {
-                                if (location.pathname !== '/') {
-                                    e.currentTarget.style.backgroundColor =
-                                        'transparent';
-                                    e.currentTarget.style.color =
-                                        'var(--text-secondary)';
-                                }
-                            }}
-                        >
-                            Products
-                        </Link>
-
-                        {/* Wishlist Icon */}
-                        {user && (
-                            <Link
-                                to="/wishlist"
-                                aria-label="Wishlist"
-                                style={{
-                                    position: 'relative',
-                                    padding: '0.5rem',
-                                    margin: '0 0.25rem',
-                                    color:
-                                        location.pathname === '/wishlist'
-                                            ? 'var(--text)'
-                                            : 'var(--text-secondary)',
-                                    textDecoration: 'none',
-                                    borderRadius: '50%',
-                                    transition: 'all 0.18s ease',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.backgroundColor =
-                                        'rgba(0, 0, 0, 0.04)';
-                                    e.currentTarget.style.color = 'var(--text)';
-                                }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.backgroundColor =
-                                        'transparent';
-                                    e.currentTarget.style.color =
-                                        location.pathname === '/wishlist'
-                                            ? 'var(--text)'
-                                            : 'var(--text-secondary)';
-                                }}
-                            >
-                                <svg
-                                    width="20"
-                                    height="20"
-                                    viewBox="0 0 24 24"
-                                    fill={
-                                        location.pathname === '/wishlist'
-                                            ? 'currentColor'
-                                            : 'none'
-                                    }
-                                    stroke="currentColor"
-                                    strokeWidth="1.5"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                                </svg>
-                                {wishlistItems.length > 0 && (
-                                    <span
-                                        className="badge"
-                                        style={{
-                                            position: 'absolute',
-                                            top: 2,
-                                            right: 2,
-                                            minWidth: '1.05rem',
-                                            height: '1.05rem',
-                                            fontSize: '0.625rem',
-                                            fontWeight: 700,
-                                        }}
-                                    >
-                                        {wishlistItems.length}
-                                    </span>
-                                )}
-                            </Link>
-                        )}
-
-                        {/* Cart Icon */}
-                        <Link
-                            to="/cart"
-                            aria-label="Cart"
-                            style={{
-                                position: 'relative',
-                                padding: '0.5rem',
-                                margin: '0 0.25rem',
-                                color: 'var(--text-secondary)',
-                                textDecoration: 'none',
-                                borderRadius: '50%',
-                                transition: 'all 0.18s ease',
-                                display: 'flex',
-                                alignItems: 'center',
-                            }}
-                            onMouseEnter={(e) => {
-                                e.currentTarget.style.backgroundColor =
-                                    'rgba(0, 0, 0, 0.04)';
-                                e.currentTarget.style.color = 'var(--text)';
-                            }}
-                            onMouseLeave={(e) => {
-                                e.currentTarget.style.backgroundColor =
-                                    'transparent';
-                                e.currentTarget.style.color =
-                                    'var(--text-secondary)';
-                            }}
-                        >
-                            <svg
-                                width="20"
-                                height="20"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <circle cx="9" cy="21" r="1" />
-                                <circle cx="20" cy="21" r="1" />
-                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-                            </svg>
-                            {cartCount > 0 && (
-                                <span
-                                    className="badge"
-                                    style={{
-                                        position: 'absolute',
-                                        top: 2,
-                                        right: 2,
-                                        minWidth: '1.05rem',
-                                        height: '1.05rem',
-                                        fontSize: '0.625rem',
-                                        fontWeight: 700,
-                                    }}
-                                >
-                                    {cartCount}
-                                </span>
-                            )}
-                        </Link>
-
-                        {user ? (
-                            <div
-                                style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '0.25rem',
-                                    marginLeft: '0.5rem',
-                                }}
-                            >
-                                {/* Admin Link - only for admin users */}
-                                {user.is_admin && (
-                                    <Link
-                                        to="/admin"
-                                        style={{
-                                            padding: '0.5rem 0.875rem',
-                                            fontSize: '0.8125rem',
-                                            fontWeight: 600,
-                                            color: '#0d6b30',
-                                            textDecoration: 'none',
-                                            borderRadius: '980px',
-                                            transition: 'all 0.18s ease',
-                                            backgroundColor:
-                                                'rgba(13, 107, 48, 0.08)',
-                                        }}
-                                        onMouseEnter={(e) => {
-                                            e.currentTarget.style.backgroundColor =
-                                                'rgba(13, 107, 48, 0.16)';
-                                        }}
-                                        onMouseLeave={(e) => {
-                                            e.currentTarget.style.backgroundColor =
-                                                'rgba(13, 107, 48, 0.08)';
-                                        }}
-                                    >
-                                        Admin
-                                    </Link>
-                                )}
-                                <Link
-                                    to="/orders"
-                                    style={linkStyle(
-                                        location.pathname.startsWith('/orders')
-                                    )}
-                                    onMouseEnter={(e) => {
-                                        if (
-                                            !location.pathname.startsWith(
-                                                '/orders'
-                                            )
-                                        ) {
-                                            e.currentTarget.style.backgroundColor =
-                                                'rgba(0, 0, 0, 0.04)';
-                                            e.currentTarget.style.color =
-                                                'var(--text)';
-                                        }
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        if (
-                                            !location.pathname.startsWith(
-                                                '/orders'
-                                            )
-                                        ) {
-                                            e.currentTarget.style.backgroundColor =
-                                                'transparent';
-                                            e.currentTarget.style.color =
-                                                'var(--text-secondary)';
-                                        }
-                                    }}
-                                >
-                                    Orders
-                                </Link>
-                                <Link
-                                    to="/account"
-                                    style={linkStyle(
-                                        location.pathname === '/account'
-                                    )}
-                                    onMouseEnter={(e) => {
-                                        if (
-                                            location.pathname !== '/account'
-                                        ) {
-                                            e.currentTarget.style.backgroundColor =
-                                                'rgba(0, 0, 0, 0.04)';
-                                            e.currentTarget.style.color =
-                                                'var(--text)';
-                                        }
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        if (
-                                            location.pathname !== '/account'
-                                        ) {
-                                            e.currentTarget.style.backgroundColor =
-                                                'transparent';
-                                            e.currentTarget.style.color =
-                                                'var(--text-secondary)';
-                                        }
-                                    }}
-                                >
-                                    Account
-                                </Link>
-                                <span
-                                    style={{
-                                        fontSize: '0.8125rem',
-                                        color: 'var(--text-tertiary)',
-                                        padding: '0 0.5rem',
-                                        maxWidth: '120px',
-                                        overflow: 'hidden',
-                                        textOverflow: 'ellipsis',
-                                        whiteSpace: 'nowrap',
-                                    }}
-                                    title={user.name}
-                                >
-                                    {user.name?.split(' ')[0]}
-                                </span>
-                                <button
-                                    onClick={handleLogout}
-                                    className="btn btn-secondary btn-sm"
-                                    style={{ fontSize: '0.8125rem' }}
-                                >
-                                    Logout
-                                </button>
-                            </div>
-                        ) : (
-                            <div
-                                style={{
-                                    display: 'flex',
-                                    gap: '0.5rem',
-                                    marginLeft: '0.5rem',
-                                }}
-                            >
-                                <Link
-                                    to="/login"
-                                    className="btn btn-secondary btn-sm"
-                                    style={{ fontSize: '0.8125rem' }}
-                                >
-                                    Sign In
-                                </Link>
-                                <Link
-                                    to="/register"
-                                    className="btn btn-primary btn-sm"
-                                    style={{ fontSize: '0.8125rem' }}
-                                >
-                                    Get Started
-                                </Link>
-                            </div>
-                        )}
-                    </div>
+            {settings.announcement && <div className="announce">{settings.announcement}</div>}
+            <div className="topbar"><div className="container">
+                <span>📞 {settings.store_phone || '+91 98640 00000'} {settings.store_hours ? '· ' + settings.store_hours : ''}</span>
+                <span className="flex gap">
+                    <Link to="/track">📍 Track Order</Link>
+                    {user ? <Link to="/account">👤 {user.name?.split(' ')[0]}</Link> : <Link to="/login">Login / Register</Link>}
+                    {user?.is_admin && <Link to="/admin" style={{ color: 'var(--primary-dark)', fontWeight: 800 }}>Admin</Link>}
+                </span>
+            </div></div>
+            <header className="header"><div className="container">
+                <button className="icon-btn" style={{ display: 'none' }} onClick={() => setMenu(!menu)}>☰</button>
+                <Link to="/" className="logo"><span className="mark">🌾</span>Axom<b>Dana</b></Link>
+                <form className="search-box" onSubmit={search}>
+                    <input placeholder="Search feed, e.g. poultry, cattle…" value={q} onChange={(e) => setQ(e.target.value)} />
+                    <button type="submit">Search</button>
+                </form>
+                <div className="flex gap-sm center" style={{ marginLeft: 'auto' }}>
+                    <Link to="/wishlist" className="icon-btn" title="Wishlist">♡{items.length > 0 && <span className="dot">{items.length}</span>}</Link>
+                    <Link to={user ? '/account' : '/login'} className="icon-btn" title="Account">👤</Link>
+                    <button className="icon-btn" title="Cart" onClick={() => setCartOpen(true)}>🛒{cartCount > 0 && <span className="dot">{cartCount}</span>}</button>
                 </div>
-            </nav>
-
-            {/* Spacer for fixed nav height */}
-            <div style={{ height: '3.75rem' }} aria-hidden="true" />
+            </div></header>
+            <nav className="nav"><div className="container">
+                <NavLink to="/" className={({ isActive }) => 'nav-link' + (isActive ? ' on' : '')} end>Home</NavLink>
+                <NavLink to="/shop" className={({ isActive }) => 'nav-link' + (isActive ? ' on' : '')}>Shop All</NavLink>
+                {cats.slice(0, 7).map((c) => (
+                    <Link key={c.id || c.name} to={`/shop?category=${encodeURIComponent(c.name)}`} className="nav-link">{c.name}</Link>
+                ))}
+                <NavLink to="/track" className={({ isActive }) => 'nav-link' + (isActive ? ' on' : '')}>Track Order</NavLink>
+            </div></nav>
+            <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
         </>
     );
 }

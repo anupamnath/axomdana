@@ -433,9 +433,40 @@ const migrate = async () => {
     CREATE INDEX IF NOT EXISTS idx_products_created_at ON products(created_at);
   `;
 
+
+  // Pro upgrade: delivery pipeline, coupons, notifications, CRM notes
+  const upgradeSql = `
+    DO $$
+    BEGIN
+      IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='subtotal') THEN ALTER TABLE orders ADD COLUMN subtotal DECIMAL(10,2); END IF;
+      IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='discount') THEN ALTER TABLE orders ADD COLUMN discount DECIMAL(10,2) NOT NULL DEFAULT 0; END IF;
+      IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='coupon_code') THEN ALTER TABLE orders ADD COLUMN coupon_code VARCHAR(50); END IF;
+      IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='shipping_fee') THEN ALTER TABLE orders ADD COLUMN shipping_fee DECIMAL(10,2) NOT NULL DEFAULT 0; END IF;
+      IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='gst_rate') THEN ALTER TABLE orders ADD COLUMN gst_rate DECIMAL(5,2) NOT NULL DEFAULT 0; END IF;
+      IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='gst_amount') THEN ALTER TABLE orders ADD COLUMN gst_amount DECIMAL(10,2) NOT NULL DEFAULT 0; END IF;
+      IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='delivery_partner') THEN ALTER TABLE orders ADD COLUMN delivery_partner VARCHAR(120); END IF;
+      IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='tracking_number') THEN ALTER TABLE orders ADD COLUMN tracking_number VARCHAR(120); END IF;
+      IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='agent_name') THEN ALTER TABLE orders ADD COLUMN agent_name VARCHAR(120); END IF;
+      IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='agent_phone') THEN ALTER TABLE orders ADD COLUMN agent_phone VARCHAR(20); END IF;
+      IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='estimated_delivery') THEN ALTER TABLE orders ADD COLUMN estimated_delivery DATE; END IF;
+      IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='delivered_at') THEN ALTER TABLE orders ADD COLUMN delivered_at TIMESTAMP; END IF;
+      IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='delivery_notes') THEN ALTER TABLE orders ADD COLUMN delivery_notes TEXT; END IF;
+      IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='cancel_reason') THEN ALTER TABLE orders ADD COLUMN cancel_reason VARCHAR(255); END IF;
+    END $$;
+    UPDATE orders SET subtotal = total WHERE subtotal IS NULL;
+    CREATE TABLE IF NOT EXISTS order_events (id SERIAL PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE, status VARCHAR(50) NOT NULL, note TEXT, actor VARCHAR(50) NOT NULL DEFAULT 'admin', created_at TIMESTAMP DEFAULT NOW());
+    CREATE INDEX IF NOT EXISTS idx_order_events_order ON order_events(order_id, created_at);
+    CREATE TABLE IF NOT EXISTS coupons (id SERIAL PRIMARY KEY, code VARCHAR(50) UNIQUE NOT NULL, description VARCHAR(255), type VARCHAR(10) NOT NULL DEFAULT 'percent', value DECIMAL(10,2) NOT NULL, min_order DECIMAL(10,2) NOT NULL DEFAULT 0, max_discount DECIMAL(10,2), expires_at TIMESTAMP, usage_limit INTEGER, used_count INTEGER NOT NULL DEFAULT 0, is_active BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMP DEFAULT NOW());
+    CREATE TABLE IF NOT EXISTS notification_log (id SERIAL PRIMARY KEY, order_id INTEGER, channel VARCHAR(20) NOT NULL DEFAULT 'email', recipient VARCHAR(255), subject VARCHAR(255), status VARCHAR(20) NOT NULL, error TEXT, created_at TIMESTAMP DEFAULT NOW());
+    CREATE INDEX IF NOT EXISTS idx_notification_created ON notification_log(created_at DESC);
+    CREATE TABLE IF NOT EXISTS customer_notes (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, note TEXT NOT NULL, created_by VARCHAR(120), created_at TIMESTAMP DEFAULT NOW());
+    CREATE INDEX IF NOT EXISTS idx_customer_notes_user ON customer_notes(user_id);
+  `;
+
   try {
     await db.query(sql);
     await db.query(alterSql);
+    await db.query(upgradeSql);
     console.log('Migrations completed successfully.');
   } catch (err) {
     console.error('Migration failed:', err);
