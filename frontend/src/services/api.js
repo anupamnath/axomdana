@@ -62,6 +62,8 @@ export const ordersAPI = {
     buyNow: (data) => api.post('/orders/buy-now', data),
     updatePayment: (id, data) => api.put(`/orders/${id}/payment`, data),
     getInvoice: (id) => api.get(`/orders/${id}/invoice`, { responseType: 'blob' }),
+    getTracking: (id) => api.get(`/orders/${id}/tracking`),
+    cancel: (id, reason) => api.post(`/orders/${id}/cancel`, { reason }),
 };
 
 // Reviews (verified-buyer product reviews with star ratings)
@@ -131,7 +133,7 @@ export const adminAPI = {
     // Orders
     getOrders: (params) => api.get('/admin/orders', { params }),
     getOrder: (id) => api.get(`/admin/orders/${id}`),
-    updateOrderStatus: (id, status) => api.put(`/admin/orders/${id}/status`, { status }),
+    updateOrderStatus: (id, data) => api.put(`/admin/orders/${id}/status`, typeof data === 'string' ? { status: data } : data),
     updateOrderRemarks: (id, remarks) => api.put(`/admin/orders/${id}/remarks`, { remarks }),
     deleteOrder: (id) => api.delete(`/admin/orders/${id}`),
     sendOrderConfirmation: (id) => api.post(`/admin/orders/${id}/send-confirmation`),
@@ -166,6 +168,47 @@ export const publicAPI = {
     getHeroSlides: () => api.get('/hero-slides'),
     getSettings: () => api.get('/settings/public'),
     getPaymentSettings: () => api.get('/settings/public'),
+};
+
+
+// Coupons (storefront)
+export const couponsAPI = {
+    validate: (code, subtotal) => api.post('/coupons/validate', { code, subtotal }),
+    active: () => api.get('/coupons/active'),
+};
+
+// Public order tracking
+export const trackAPI = {
+    track: (id, phone) => api.get(`/track/${id}`, { params: { phone } }),
+};
+
+// Admin — Pro features (delivery ops, invoices, coupons, notifications, CRM, analytics)
+export const adminProAPI = {
+    analytics: () => api.get('/admin/analytics'),
+    // Deliveries
+    getDeliveries: (params) => api.get('/admin/deliveries', { params }),
+    updateDelivery: (id, data) => api.put(`/admin/orders/${id}/delivery`, data),
+    getOrderEvents: (id) => api.get(`/admin/orders/${id}/events`),
+    sendInvoice: (id) => api.post(`/admin/orders/${id}/send-invoice`),
+    // Invoices
+    getInvoices: (params) => api.get('/admin/invoices', { params }),
+    downloadInvoice: (id) => api.get(`/admin/invoices/${id}/download`, { responseType: 'blob' }),
+    // Exports
+    exportOrders: () => api.get('/admin/export/orders.csv', { responseType: 'blob' }),
+    exportCustomers: () => api.get('/admin/export/customers.csv', { responseType: 'blob' }),
+    // Coupons
+    getCoupons: () => api.get('/admin/coupons'),
+    createCoupon: (data) => api.post('/admin/coupons', data),
+    updateCoupon: (id, data) => api.put(`/admin/coupons/${id}`, data),
+    deleteCoupon: (id) => api.delete(`/admin/coupons/${id}`),
+    // Notifications
+    getNotifications: (params) => api.get('/admin/notifications', { params }),
+    testEmail: (to) => api.post('/admin/settings/test-email', { to }),
+    lowStockAlert: (to) => api.post('/admin/alerts/low-stock', { to }),
+    // Customer CRM
+    getCustomer: (id) => api.get(`/admin/customers/${id}`),
+    addCustomerNote: (id, note) => api.post(`/admin/customers/${id}/notes`, { note }),
+    deleteNote: (id) => api.delete(`/admin/notes/${id}`),
 };
 
 export default api;
