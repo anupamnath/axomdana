@@ -410,7 +410,7 @@ router.get('/orders', async (req, res) => {
         const total = parseInt(countResult.rows[0].count);
 
         const result = await db.query(
-            `SELECT o.id, o.status, o.total, o.shipping_address, o.remarks, o.created_at,
+            `SELECT o.id, o.status, o.total, o.shipping_address, o.remarks, o.created_at, o.payment_status, o.phone, o.invoice_number, o.delivery_partner, o.estimated_delivery,
               u.id as user_id, u.name as user_name, u.email as user_email,
               json_agg(
                 json_build_object(
@@ -454,8 +454,7 @@ router.get('/orders/:id', async (req, res) => {
 
     try {
         const result = await db.query(
-            `SELECT o.id, o.status, o.total, o.shipping_address, o.remarks, o.created_at, o.updated_at,
-              u.id as user_id, u.name as user_name, u.email as user_email,
+            `SELECT o.*, u.id as user_id, u.name as user_name, u.email as user_email,
               json_agg(
                 json_build_object(
                   'id', oi.id,
