@@ -298,7 +298,7 @@ export default function CheckoutPage() {
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                backgroundColor: '#f5f5f7',
+                                backgroundColor: '#f3f3f3',
                                 borderRadius: 'var(--radius)',
                             }}
                         >
@@ -309,11 +309,11 @@ export default function CheckoutPage() {
                     <div
                         style={{
                             padding: '1rem',
-                            backgroundColor: '#f0fdf4',
+                            backgroundColor: '#edf5f5',
                             borderRadius: 'var(--radius)',
                             marginBottom: '1.5rem',
                             fontSize: '0.875rem',
-                            color: '#166534',
+                            color: '#0b5e52',
                         }}
                     >
                         <strong>UPI ID:</strong> {upiId || 'Not configured'}<br />
@@ -525,11 +525,11 @@ export default function CheckoutPage() {
                         <div
                             style={{
                                 padding: '0.75rem 1rem',
-                                backgroundColor: '#f0fdf4',
+                                backgroundColor: '#edf5f5',
                                 borderRadius: 'var(--radius)',
                                 marginBottom: '1.25rem',
                                 fontSize: '0.875rem',
-                                color: '#166534',
+                                color: '#0b5e52',
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: '0.5rem',

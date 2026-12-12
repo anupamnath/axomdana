@@ -3,11 +3,11 @@ import { useParams, Link } from 'react-router-dom';
 import { ordersAPI } from '../services/api';
 
 const statusColors = {
-    pending: { bg: '#fef3c7', color: '#92400e' },
-    confirmed: { bg: '#dbeafe', color: '#1e40af' },
-    shipped: { bg: '#e0e7ff', color: '#3730a3' },
-    delivered: { bg: '#d1fae5', color: '#065f46' },
-    cancelled: { bg: '#fee2e2', color: '#991b1b' },
+    pending: { bg: '#fbf3e4', color: '#8a6a2f' },
+    confirmed: { bg: '#e2e8f7', color: '#2a3f8f' },
+    shipped: { bg: '#e2e8f7', color: '#2a3f8f' },
+    delivered: { bg: '#d8efec', color: '#0b5e52' },
+    cancelled: { bg: '#f9dde1', color: '#a11d31' },
 };
 
 const statusIcons = {
@@ -276,14 +276,14 @@ export default function OrderDetailPage() {
                         </h3>
                         <div
                             style={{
-                                backgroundColor: '#fffbeb',
+                                backgroundColor: '#fbf6ec',
                                 borderRadius: 'var(--radius)',
                                 padding: '1.25rem',
-                                color: '#92400e',
+                                color: '#8a6a2f',
                                 fontSize: '0.9375rem',
                                 lineHeight: 1.6,
                                 whiteSpace: 'pre-line',
-                                border: '1px solid #fde68a',
+                                border: '1px solid #fbe3bd',
                             }}
                         >
                             {order.remarks}
@@ -315,7 +315,7 @@ export default function OrderDetailPage() {
                                 <span
                                     style={{
                                         fontWeight: 600,
-                                        color: order.payment_status === 'paid' ? '#30d158' : order.payment_status === 'failed' ? '#ff453a' : '#ff9f0a',
+                                        color: order.payment_status === 'paid' ? '#30d158' : order.payment_status === 'failed' ? '#e12c43' : '#e8a13d',
                                     }}
                                 >
                                     {(order.payment_status || 'pending').charAt(0).toUpperCase() + (order.payment_status || 'pending').slice(1)}

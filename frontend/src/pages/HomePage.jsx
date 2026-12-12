@@ -188,7 +188,7 @@ export default function HomePage() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     overflow: 'hidden',
-                    backgroundColor: '#1a1a1a',
+                    backgroundColor: '#121212',
                 }}
             >
                 {/* Background Image with Crossfade */}
@@ -233,7 +233,7 @@ export default function HomePage() {
                             style={{
                                 display: 'inline-block',
                                 padding: '0.375rem 1rem',
-                                backgroundColor: 'rgba(26, 138, 63, 0.9)',
+                                backgroundColor: 'rgba(16, 132, 116, 0.9)',
                                 borderRadius: '9999px',
                                 fontSize: '0.8125rem',
                                 fontWeight: 600,
@@ -439,7 +439,7 @@ export default function HomePage() {
                                         width: '2.5rem',
                                         height: '2.5rem',
                                         borderRadius: '50%',
-                                        backgroundColor: 'rgba(26, 138, 63, 0.12)',
+                                        backgroundColor: 'rgba(16, 132, 116, 0.12)',
                                         color: 'var(--primary)',
                                         display: 'flex',
                                         alignItems: 'center',
@@ -669,7 +669,7 @@ export default function HomePage() {
                                                 style={{
                                                     position: 'relative',
                                                     height: '220px',
-                                                    backgroundColor: '#f5f5f7',
+                                                    backgroundColor: '#f3f3f3',
                                                     overflow: 'hidden',
                                                 }}
                                             >
@@ -732,7 +732,7 @@ export default function HomePage() {
                                                         border: 'none',
                                                         borderRadius: '50%',
                                                         cursor: 'pointer',
-                                                        color: isInWishlist(product.id) ? '#ff2d55' : 'var(--text-secondary)',
+                                                        color: isInWishlist(product.id) ? '#e12c43' : 'var(--text-secondary)',
                                                         transition: 'all 0.18s ease',
                                                         boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
                                                     }}
@@ -865,7 +865,7 @@ export default function HomePage() {
                                                                     <span
                                                                         style={{
                                                                             fontSize: '0.6875rem',
-                                                                            color: '#1a8a3f',
+                                                                            color: '#108474',
                                                                             fontWeight: 600,
                                                                         }}
                                                                     >
@@ -977,7 +977,7 @@ export default function HomePage() {
                                 style={{
                                     display: 'inline-block',
                                     padding: '0.375rem 0.875rem',
-                                    backgroundColor: 'rgba(26, 138, 63, 0.1)',
+                                    backgroundColor: 'rgba(16, 132, 116, 0.1)',
                                     color: 'var(--primary)',
                                     borderRadius: '9999px',
                                     fontSize: '0.75rem',
@@ -1024,7 +1024,7 @@ export default function HomePage() {
                                         aspectRatio: '1 / 1',
                                         borderRadius: 'var(--radius-lg)',
                                         overflow: 'hidden',
-                                        backgroundColor: '#f5f5f7',
+                                        backgroundColor: '#f3f3f3',
                                         boxShadow: 'var(--shadow-sm)',
                                         cursor: 'pointer',
                                         animation: `fadeInUp 0.5s ease-out ${i * 0.07
@@ -1252,12 +1252,26 @@ export default function HomePage() {
             <section
                 style={{
                     padding: '5rem 0',
-                    background: 'linear-gradient(135deg, #1a8a3f 0%, #166534 100%)',
+                    backgroundColor: 'var(--indigo, #24104E)',
+                    backgroundImage: 'linear-gradient(135deg, var(--indigo, #24104E) 0%, var(--primary-dark, #108474) 100%)',
                     color: 'white',
                     textAlign: 'center',
                 }}
             >
                 <div className="container" style={{ maxWidth: '700px' }}>
+                    <span
+                        className="section-eyebrow"
+                        style={{
+                            display: 'inline-block',
+                            padding: '0.375rem 1rem',
+                            backgroundColor: 'rgba(255,255,255,0.12)',
+                            color: 'white',
+                            borderRadius: '9999px',
+                            marginBottom: '1.25rem',
+                        }}
+                    >
+                        Bulk Pricing · Expert Advice
+                    </span>
                     <h2
                         style={{
                             fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
@@ -1305,84 +1319,6 @@ export default function HomePage() {
                     </div>
                 </div>
             </section>
-
-            {/* ════════════════════════════════════════ */}
-            {/* FOOTER                                   */}
-            {/* ════════════════════════════════════════ */}
-            <footer
-                style={{
-                    backgroundColor: '#1d1d1f',
-                    color: '#86868b',
-                    padding: '3rem 0 2rem',
-                }}
-            >
-                <div className="container">
-                    <div
-                        style={{
-                            display: 'grid',
-                            gridTemplateColumns: '2fr 1fr 1fr 1fr',
-                            gap: '2rem',
-                            marginBottom: '2rem',
-                        }}
-                    >
-                        <div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-                                <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
-                                    <rect width="32" height="32" rx="8" fill="#1a8a3f" />
-                                    <path d="M16 6C12 6 8 9 8 14c0 4 3 8 8 14 5-6 8-10 8-14 0-5-4-8-8-8z" fill="white" opacity="0.9" />
-                                </svg>
-                                <span style={{ color: 'white', fontWeight: 700, fontSize: '1rem' }}>Axom Dana LLC</span>
-                            </div>
-                            <p style={{ fontSize: '0.8125rem', lineHeight: 1.6, maxWidth: '300px' }}>
-                                Premium animal feed and livestock nutrition solutions. Serving farmers across Assam
-                                and Northeast India from our base in Beharbari, Guwahati.
-                            </p>
-                        </div>
-                        <div>
-                            <h4 style={{ color: 'white', fontSize: '0.8125rem', fontWeight: 600, marginBottom: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Products</h4>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-                                {['Poultry Feed', 'Cattle Feed', 'Fish Feed', 'Supplements'].map((item) => (
-                                    <Link key={item} to={`/?category=${encodeURIComponent(item)}`} style={{ color: '#86868b', fontSize: '0.8125rem' }}>
-                                        {item}
-                                    </Link>
-                                ))}
-                            </div>
-                        </div>
-                        <div>
-                            <h4 style={{ color: 'white', fontSize: '0.8125rem', fontWeight: 600, marginBottom: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Company</h4>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
-                                {['About Us', 'Contact', 'Privacy Policy', 'Terms'].map((item) => (
-                                    <span key={item} style={{ color: '#86868b', fontSize: '0.8125rem', cursor: 'pointer' }}>{item}</span>
-                                ))}
-                            </div>
-                        </div>
-                        <div>
-                            <h4 style={{ color: 'white', fontSize: '0.8125rem', fontWeight: 600, marginBottom: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Contact</h4>
-                            <div style={{ fontSize: '0.8125rem', lineHeight: 1.8 }}>
-                                <p>Beharbari, Guwahati</p>
-                                <p>Assam, India</p>
-                                <p style={{ marginTop: '0.5rem' }}>info@axomdana.in</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <hr style={{ border: 'none', borderTop: '1px solid rgba(255,255,255,0.1)', marginBottom: '1.5rem' }} />
-
-                    <div
-                        style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            fontSize: '0.75rem',
-                            flexWrap: 'wrap',
-                            gap: '0.5rem',
-                        }}
-                    >
-                        <p>&copy; {new Date().getFullYear()} Axom Dana LLC. All rights reserved.</p>
-                        <p>Made with ❤️ in Assam, India</p>
-                    </div>
-                </div>
-            </footer>
 
             {/* Keyframe for bounce animation */}
             <style>{`

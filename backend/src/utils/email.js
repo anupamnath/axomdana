@@ -74,37 +74,37 @@ const sendOrderConfirmation = async (order, userEmail, userName, invoicePdf = nu
     const html = `
         <div style="font-family: 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 2rem; background-color: #ffffff; border-radius: 12px;">
             <div style="text-align: center; margin-bottom: 2rem;">
-                <div style="width: 56px; height: 56px; background-color: #1a8a3f; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 1.75rem;">🌿</div>
-                <h1 style="font-size: 1.5rem; font-weight: 700; color: #1d1d1f; margin: 0 0 0.25rem;">Order Confirmed!</h1>
-                <p style="color: #6e6e73; font-size: 0.9375rem; margin: 0;">Thank you for your order, ${userName}!</p>
+                <div style="width: 56px; height: 56px; background-color: #108474; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 1.75rem;">🌿</div>
+                <h1 style="font-size: 1.5rem; font-weight: 700; color: #121212; margin: 0 0 0.25rem;">Order Confirmed!</h1>
+                <p style="color: #6b6f6d; font-size: 0.9375rem; margin: 0;">Thank you for your order, ${userName}!</p>
             </div>
 
-            <div style="background-color: #f5f5f7; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
-                <h2 style="font-size: 1rem; font-weight: 600; color: #1d1d1f; margin: 0 0 1rem;">Order Summary</h2>
+            <div style="background-color: #f3f3f3; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                <h2 style="font-size: 1rem; font-weight: 600; color: #121212; margin: 0 0 1rem;">Order Summary</h2>
                 <table style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
                     <tr>
-                        <td style="padding: 0.5rem 0; color: #6e6e73;">Order #</td>
+                        <td style="padding: 0.5rem 0; color: #6b6f6d;">Order #</td>
                         <td style="padding: 0.5rem 0; text-align: right; font-weight: 600;">${order.id}</td>
                     </tr>
                     <tr>
-                        <td style="padding: 0.5rem 0; color: #6e6e73;">Status</td>
+                        <td style="padding: 0.5rem 0; color: #6b6f6d;">Status</td>
                         <td style="padding: 0.5rem 0; text-align: right; font-weight: 600; text-transform: capitalize;">${order.status}</td>
                     </tr>
                     <tr>
-                        <td style="padding: 0.5rem 0; color: #6e6e73;">Total</td>
-                        <td style="padding: 0.5rem 0; text-align: right; font-weight: 700; font-size: 1.125rem; color: #1a8a3f;">₹${parseFloat(order.total).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                        <td style="padding: 0.5rem 0; color: #6b6f6d;">Total</td>
+                        <td style="padding: 0.5rem 0; text-align: right; font-weight: 700; font-size: 1.125rem; color: #108474;">₹${parseFloat(order.total).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                     </tr>
                     <tr>
-                        <td style="padding: 0.5rem 0; color: #6e6e73;">Shipping Address</td>
+                        <td style="padding: 0.5rem 0; color: #6b6f6d;">Shipping Address</td>
                         <td style="padding: 0.5rem 0; text-align: right; font-weight: 500;">${order.shipping_address}</td>
                     </tr>
                 </table>
             </div>
 
-            <div style="text-align: center; padding-top: 1.5rem; border-top: 1px solid #e8e8ed;">
-                <p style="font-size: 0.8125rem; color: #6e6e73; margin: 0;">
+            <div style="text-align: center; padding-top: 1.5rem; border-top: 1px solid #e5e6e6;">
+                <p style="font-size: 0.8125rem; color: #6b6f6d; margin: 0;">
                     Axom Dana LLC — Beharbari, Guwahati, Assam, India<br/>
-                    <a href="mailto:support@axomdana.in" style="color: #1a8a3f; text-decoration: none;">support@axomdana.in</a>
+                    <a href="mailto:support@axomdana.in" style="color: #108474; text-decoration: none;">support@axomdana.in</a>
                 </p>
             </div>
         </div>
@@ -144,19 +144,19 @@ const sendOrderStatusUpdate = async (order, userEmail, userName) => {
         <div style="font-family: 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 2rem; background-color: #ffffff; border-radius: 12px;">
             <div style="text-align: center; margin-bottom: 2rem;">
                 <div style="font-size: 3rem; margin-bottom: 1rem;">${emoji}</div>
-                <h1 style="font-size: 1.5rem; font-weight: 700; color: #1d1d1f; margin: 0 0 0.25rem;">Order Status Updated</h1>
-                <p style="color: #6e6e73; font-size: 0.9375rem; margin: 0;">Hi ${userName}, your order #${order.id} has been updated.</p>
+                <h1 style="font-size: 1.5rem; font-weight: 700; color: #121212; margin: 0 0 0.25rem;">Order Status Updated</h1>
+                <p style="color: #6b6f6d; font-size: 0.9375rem; margin: 0;">Hi ${userName}, your order #${order.id} has been updated.</p>
             </div>
 
-            <div style="background-color: #f5f5f7; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; text-align: center;">
-                <p style="font-size: 0.875rem; color: #6e6e73; margin: 0 0 0.5rem;">Current Status</p>
-                <p style="font-size: 1.5rem; font-weight: 700; color: #1d1d1f; margin: 0; text-transform: capitalize;">${emoji} ${order.status}</p>
+            <div style="background-color: #f3f3f3; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; text-align: center;">
+                <p style="font-size: 0.875rem; color: #6b6f6d; margin: 0 0 0.5rem;">Current Status</p>
+                <p style="font-size: 1.5rem; font-weight: 700; color: #121212; margin: 0; text-transform: capitalize;">${emoji} ${order.status}</p>
             </div>
 
-            <div style="text-align: center; padding-top: 1.5rem; border-top: 1px solid #e8e8ed;">
-                <p style="font-size: 0.8125rem; color: #6e6e73; margin: 0;">
+            <div style="text-align: center; padding-top: 1.5rem; border-top: 1px solid #e5e6e6;">
+                <p style="font-size: 0.8125rem; color: #6b6f6d; margin: 0;">
                     Axom Dana LLC — Beharbari, Guwahati, Assam, India<br/>
-                    <a href="mailto:support@axomdana.in" style="color: #1a8a3f; text-decoration: none;">support@axomdana.in</a>
+                    <a href="mailto:support@axomdana.in" style="color: #108474; text-decoration: none;">support@axomdana.in</a>
                 </p>
             </div>
         </div>

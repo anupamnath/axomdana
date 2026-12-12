@@ -10,7 +10,7 @@ import { useState } from 'react';
  *  - readOnly  : boolean (default false)
  *  - showValue : boolean (default false) — renders numeric value next to stars
  *  - label     : string (optional) — text shown to the right
- *  - color     : string (default '#fbbf24')
+ *  - color     : string (default '#f3b962')
  *  - className : string
  */
 export default function StarRating({
@@ -20,7 +20,7 @@ export default function StarRating({
     readOnly = false,
     showValue = false,
     label,
-    color = '#fbbf24',
+    color = '#f3b962',
     className = '',
 }) {
     const [hover, setHover] = useState(0);

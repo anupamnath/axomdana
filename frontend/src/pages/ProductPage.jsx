@@ -431,7 +431,7 @@ export default function ProductPage() {
                     style={{
                         borderRadius: 'var(--radius-xl)',
                         overflow: 'hidden',
-                        backgroundColor: '#f5f5f7',
+                        backgroundColor: '#f3f3f3',
                         aspectRatio: '1',
                         position: 'relative',
                     }}
@@ -557,7 +557,7 @@ export default function ProductPage() {
                             <p
                                 style={{
                                     fontSize: '0.875rem',
-                                    color: '#166534',
+                                    color: '#0b5e52',
                                     fontWeight: 600,
                                     marginTop: '0.5rem',
                                     margin: '0.5rem 0 0',
@@ -593,7 +593,7 @@ export default function ProductPage() {
                             backgroundColor:
                                 product.stock > 0
                                     ? 'var(--primary-bg)'
-                                    : '#fff5f5',
+                                    : '#fdf0f2',
                             borderRadius: 'var(--radius)',
                             marginBottom: '2rem',
                         }}
@@ -825,8 +825,8 @@ export default function ProductPage() {
                                         padding: '1rem 2rem',
                                         fontSize: '1.125rem',
                                         borderRadius: '9999px',
-                                        backgroundColor: '#ff9f0a',
-                                        borderColor: '#ff9f0a',
+                                        backgroundColor: '#e8a13d',
+                                        borderColor: '#e8a13d',
                                         color: 'white',
                                     }}
                                 >
@@ -856,17 +856,17 @@ export default function ProductPage() {
                         <div
                             style={{
                                 padding: '1.25rem',
-                                backgroundColor: '#eff6ff',
+                                backgroundColor: '#eef1fa',
                                 borderRadius: 'var(--radius)',
-                                border: '1px solid #bfdbfe',
+                                border: '1px solid #ccd6ef',
                             }}
                         >
-                            <p style={{ fontSize: '0.9375rem', color: '#2563eb' }}>
+                            <p style={{ fontSize: '0.9375rem', color: '#334fb4' }}>
                                 <Link
                                     to="/login"
                                     style={{
                                         fontWeight: 600,
-                                        color: '#2563eb',
+                                        color: '#334fb4',
                                     }}
                                 >
                                     Sign in
@@ -1018,7 +1018,7 @@ export default function ProductPage() {
                                                     : 'var(--border-light)',
                                             backgroundColor:
                                                 sort === s
-                                                    ? 'rgba(26, 138, 63, 0.08)'
+                                                    ? 'rgba(16, 132, 116, 0.08)'
                                                     : 'transparent',
                                             color:
                                                 sort === s
@@ -1512,17 +1512,17 @@ export default function ProductPage() {
                                                     backgroundColor:
                                                         reviewSubmitMsg.type ===
                                                             'success'
-                                                            ? '#ecfdf5'
-                                                            : '#fef2f2',
+                                                            ? '#edf5f5'
+                                                            : '#fdf0f2',
                                                     color:
                                                         reviewSubmitMsg.type ===
                                                             'success'
-                                                            ? '#166534'
-                                                            : '#991b1b',
+                                                            ? '#0b5e52'
+                                                            : '#a11d31',
                                                     border: `1px solid ${reviewSubmitMsg.type ===
                                                             'success'
-                                                            ? '#86efac'
-                                                            : '#fca5a5'
+                                                            ? '#a8ddd4'
+                                                            : '#f0a8b3'
                                                         }`,
                                                 }}
                                             >
@@ -1565,11 +1565,11 @@ export default function ProductPage() {
                             <div
                                 style={{
                                     padding: '1rem 1.25rem',
-                                    backgroundColor: '#eff6ff',
+                                    backgroundColor: '#eef1fa',
                                     borderRadius: 'var(--radius-lg)',
-                                    border: '1px solid #bfdbfe',
+                                    border: '1px solid #ccd6ef',
                                     fontSize: '0.875rem',
-                                    color: '#2563eb',
+                                    color: '#334fb4',
                                 }}
                             >
                                 <Link
@@ -1657,7 +1657,7 @@ export default function ProductPage() {
                                                                 padding:
                                                                     '0.125rem 0.5rem',
                                                                 backgroundColor:
-                                                                    'rgba(26, 138, 63, 0.1)',
+                                                                    'rgba(16, 132, 116, 0.1)',
                                                                 color: 'var(--primary)',
                                                                 borderRadius:
                                                                     '9999px',
@@ -1825,7 +1825,7 @@ export default function ProductPage() {
                                                     border:
                                                         '1px solid var(--border-light)',
                                                     backgroundColor: r.voted
-                                                        ? 'rgba(26, 138, 63, 0.08)'
+                                                        ? 'rgba(16, 132, 116, 0.08)'
                                                         : 'transparent',
                                                     color: r.voted
                                                         ? 'var(--primary)'
@@ -2037,12 +2037,12 @@ export default function ProductPage() {
                                         fontSize: '0.75rem',
                                         backgroundColor:
                                             deliveryMsg.type === 'success'
-                                                ? '#ecfdf5'
-                                                : '#fef2f2',
+                                                ? '#edf5f5'
+                                                : '#fdf0f2',
                                         color:
                                             deliveryMsg.type === 'success'
-                                                ? '#166534'
-                                                : '#991b1b',
+                                                ? '#0b5e52'
+                                                : '#a11d31',
                                     }}
                                 >
                                     {deliveryMsg.text}
@@ -2081,7 +2081,7 @@ export default function ProductPage() {
                                     aspectRatio: '1 / 1',
                                     borderRadius: 'var(--radius-md)',
                                     overflow: 'hidden',
-                                    backgroundColor: '#f5f5f7',
+                                    backgroundColor: '#f3f3f3',
                                     boxShadow: 'var(--shadow-sm)',
                                 }}
                             >

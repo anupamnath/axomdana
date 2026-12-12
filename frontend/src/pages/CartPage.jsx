@@ -56,9 +56,9 @@ export default function CartPage() {
                     marginBottom: '1.5rem',
                     fontSize: '0.875rem',
                     fontWeight: 500,
-                    backgroundColor: meetsMinimum ? '#f0fdf4' : '#fffbeb',
-                    color: meetsMinimum ? '#166534' : '#92400e',
-                    border: `1px solid ${meetsMinimum ? '#bbf7d0' : '#fde68a'}`,
+                    backgroundColor: meetsMinimum ? '#edf5f5' : '#fbf6ec',
+                    color: meetsMinimum ? '#0b5e52' : '#8a6a2f',
+                    border: `1px solid ${meetsMinimum ? '#bfe3dc' : '#fbe3bd'}`,
                     display: 'flex',
                     alignItems: 'center',
                     gap: '0.5rem',
@@ -261,12 +261,12 @@ export default function CartPage() {
                         <div
                             style={{
                                 padding: '0.625rem 0.875rem',
-                                backgroundColor: '#fffbeb',
+                                backgroundColor: '#fbf6ec',
                                 borderRadius: 'var(--radius)',
                                 marginBottom: '1rem',
                                 fontSize: '0.8125rem',
-                                color: '#92400e',
-                                border: '1px solid #fde68a',
+                                color: '#8a6a2f',
+                                border: '1px solid #fbe3bd',
                                 textAlign: 'center',
                             }}
                         >

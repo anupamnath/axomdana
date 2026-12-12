@@ -99,7 +99,7 @@ export default function AdminUsers() {
             </form>
 
             {error && (
-                <div style={{ padding: '0.75rem 1rem', backgroundColor: '#fff2f0', border: '1px solid #ffccc7', borderRadius: '8px', color: '#ff453a', marginBottom: '1rem' }}>
+                <div style={{ padding: '0.75rem 1rem', backgroundColor: '#fdf0f2', border: '1px solid #f5c3cb', borderRadius: '8px', color: '#e12c43', marginBottom: '1rem' }}>
                     {error}
                 </div>
             )}
@@ -140,10 +140,10 @@ export default function AdminUsers() {
                                         </td>
                                         <td style={{ padding: '0.75rem 1rem', textAlign: 'center' }}>
                                             <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
-                                                <button onClick={() => openEdit(user)} style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem', border: '1px solid var(--border)', borderRadius: '6px', backgroundColor: 'white', cursor: 'pointer', color: '#0071e3' }}>
+                                                <button onClick={() => openEdit(user)} style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem', border: '1px solid var(--border)', borderRadius: '6px', backgroundColor: 'white', cursor: 'pointer', color: '#334fb4' }}>
                                                     Edit
                                                 </button>
-                                                <button onClick={() => handleDelete(user.id)} style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem', border: '1px solid #ff453a', borderRadius: '6px', backgroundColor: 'white', cursor: 'pointer', color: '#ff453a' }}>
+                                                <button onClick={() => handleDelete(user.id)} style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem', border: '1px solid #e12c43', borderRadius: '6px', backgroundColor: 'white', cursor: 'pointer', color: '#e12c43' }}>
                                                     Delete
                                                 </button>
                                             </div>
@@ -164,9 +164,9 @@ export default function AdminUsers() {
                             onClick={() => fetchUsers(page)}
                             style={{
                                 padding: '0.375rem 0.75rem',
-                                border: `1px solid ${page === pagination.page ? '#1a8a3f' : 'var(--border)'}`,
+                                border: `1px solid ${page === pagination.page ? '#108474' : 'var(--border)'}`,
                                 borderRadius: '6px',
-                                backgroundColor: page === pagination.page ? '#1a8a3f' : 'white',
+                                backgroundColor: page === pagination.page ? '#108474' : 'white',
                                 color: page === pagination.page ? 'white' : 'var(--text)',
                                 cursor: 'pointer',
                                 fontSize: '0.8125rem',
@@ -194,7 +194,7 @@ export default function AdminUsers() {
                         </h2>
 
                         {error && (
-                            <div style={{ padding: '0.5rem 0.75rem', backgroundColor: '#fff2f0', border: '1px solid #ffccc7', borderRadius: '6px', color: '#ff453a', fontSize: '0.8125rem', marginBottom: '1rem' }}>
+                            <div style={{ padding: '0.5rem 0.75rem', backgroundColor: '#fdf0f2', border: '1px solid #f5c3cb', borderRadius: '6px', color: '#e12c43', fontSize: '0.8125rem', marginBottom: '1rem' }}>
                                 {error}
                             </div>
                         )}

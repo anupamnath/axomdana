@@ -18,7 +18,7 @@ const generateInvoice = (order, user) => {
             doc.on('error', reject);
 
             // Colors
-            const primaryColor = '#1a8a3f';
+            const primaryColor = '#108474';
             const secondaryColor = '#666666';
             const lightGray = '#f5f5f5';
             const borderColor = '#e0e0e0';

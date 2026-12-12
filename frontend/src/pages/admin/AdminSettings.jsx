@@ -39,10 +39,10 @@ export default function AdminSettings() {
                             padding: '0.75rem 1.25rem',
                             fontSize: '0.875rem',
                             fontWeight: activeTab === tab.id ? 600 : 500,
-                            color: activeTab === tab.id ? '#1a8a3f' : 'var(--text-secondary)',
+                            color: activeTab === tab.id ? '#108474' : 'var(--text-secondary)',
                             backgroundColor: 'transparent',
                             border: 'none',
-                            borderBottom: activeTab === tab.id ? '2px solid #1a8a3f' : '2px solid transparent',
+                            borderBottom: activeTab === tab.id ? '2px solid #108474' : '2px solid transparent',
                             cursor: 'pointer',
                             whiteSpace: 'nowrap',
                             transition: 'all 0.15s ease',
@@ -130,16 +130,16 @@ function UPISettings() {
                 gap: '0.75rem',
                 marginBottom: '1.5rem',
                 padding: '1rem',
-                backgroundColor: '#f0fdf4',
+                backgroundColor: '#edf5f5',
                 borderRadius: '8px',
-                border: '1px solid #bbf7d0',
+                border: '1px solid #bfe3dc',
             }}>
                 <span style={{ fontSize: '1.5rem' }}>💳</span>
                 <div>
-                    <p style={{ fontWeight: 600, fontSize: '0.9375rem', margin: '0 0 0.25rem', color: '#166534' }}>
+                    <p style={{ fontWeight: 600, fontSize: '0.9375rem', margin: '0 0 0.25rem', color: '#0b5e52' }}>
                         UPI Payment Gateway
                     </p>
-                    <p style={{ fontSize: '0.8125rem', margin: 0, color: '#166534' }}>
+                    <p style={{ fontSize: '0.8125rem', margin: 0, color: '#0b5e52' }}>
                         This UPI ID will be used to generate QR codes for customer payments at checkout.
                         Supported apps: Google Pay, PhonePe, Paytm, BHIM, etc.
                     </p>
@@ -153,9 +153,9 @@ function UPISettings() {
                     marginBottom: '1rem',
                     fontSize: '0.875rem',
                     fontWeight: 500,
-                    backgroundColor: message.type === 'success' ? '#f0fdf4' : '#fff2f0',
-                    border: `1px solid ${message.type === 'success' ? '#bbf7d0' : '#ffccc7'}`,
-                    color: message.type === 'success' ? '#166534' : '#ff453a',
+                    backgroundColor: message.type === 'success' ? '#edf5f5' : '#fdf0f2',
+                    border: `1px solid ${message.type === 'success' ? '#bfe3dc' : '#f5c3cb'}`,
+                    color: message.type === 'success' ? '#0b5e52' : '#e12c43',
                 }}>
                     {message.text}
                 </div>
@@ -176,7 +176,7 @@ function UPISettings() {
                         style={{ width: '100%', padding: '0.75rem 1rem', fontSize: '1rem', border: '1.5px solid var(--border)', borderRadius: '8px', outline: 'none' }}
                     />
                     <p style={{ fontSize: '0.8125rem', color: 'var(--text-tertiary)', marginTop: '0.375rem', margin: '0.375rem 0 0' }}>
-                        Enter the UPI ID you want to receive payments to. Format: <code style={{ backgroundColor: '#f5f5f7', padding: '0.125rem 0.375rem', borderRadius: '4px', fontSize: '0.75rem' }}>yourname@upi</code>
+                        Enter the UPI ID you want to receive payments to. Format: <code style={{ backgroundColor: '#f3f3f3', padding: '0.125rem 0.375rem', borderRadius: '4px', fontSize: '0.75rem' }}>yourname@upi</code>
                     </p>
                 </div>
 
@@ -327,16 +327,16 @@ function SMTPSettings() {
                 gap: '0.75rem',
                 marginBottom: '1.5rem',
                 padding: '1rem',
-                backgroundColor: '#f0f5ff',
+                backgroundColor: '#f4f6fc',
                 borderRadius: '8px',
-                border: '1px solid #bdd3ff',
+                border: '1px solid #ccd6ef',
             }}>
                 <span style={{ fontSize: '1.5rem' }}>📧</span>
                 <div>
-                    <p style={{ fontWeight: 600, fontSize: '0.9375rem', margin: '0 0 0.25rem', color: '#003d99' }}>
+                    <p style={{ fontWeight: 600, fontSize: '0.9375rem', margin: '0 0 0.25rem', color: '#2a3f8f' }}>
                         Email (SMTP) Configuration
                     </p>
-                    <p style={{ fontSize: '0.8125rem', margin: 0, color: '#003d99' }}>
+                    <p style={{ fontSize: '0.8125rem', margin: 0, color: '#2a3f8f' }}>
                         Configure SMTP to send order confirmations and status updates to your customers.
                         Use Gmail, SendGrid, Mailgun, or any SMTP provider.
                     </p>
@@ -350,9 +350,9 @@ function SMTPSettings() {
                     marginBottom: '1rem',
                     fontSize: '0.875rem',
                     fontWeight: 500,
-                    backgroundColor: message.type === 'success' ? '#f0fdf4' : '#fff2f0',
-                    border: `1px solid ${message.type === 'success' ? '#bbf7d0' : '#ffccc7'}`,
-                    color: message.type === 'success' ? '#166534' : '#ff453a',
+                    backgroundColor: message.type === 'success' ? '#edf5f5' : '#fdf0f2',
+                    border: `1px solid ${message.type === 'success' ? '#bfe3dc' : '#f5c3cb'}`,
+                    color: message.type === 'success' ? '#0b5e52' : '#e12c43',
                 }}>
                     {message.text}
                 </div>
@@ -446,10 +446,10 @@ function SMTPSettings() {
                 </div>
             </form>
 
-            <div style={{ marginTop: '2rem', padding: '1rem', backgroundColor: '#f5f5f7', borderRadius: '8px', fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+            <div style={{ marginTop: '2rem', padding: '1rem', backgroundColor: '#f3f3f3', borderRadius: '8px', fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
                 <strong style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text)' }}>💡 SMTP Setup Guides</strong>
                 <ul style={{ margin: 0, paddingLeft: '1.25rem', lineHeight: 1.8 }}>
-                    <li><strong>Gmail:</strong> Use <code>smtp.gmail.com</code>, port <code>587</code>. Enable 2FA and use an <a href="https://support.google.com/accounts/answer/185833" target="_blank" rel="noopener noreferrer" style={{ color: '#0071e3' }}>App Password</a>.</li>
+                    <li><strong>Gmail:</strong> Use <code>smtp.gmail.com</code>, port <code>587</code>. Enable 2FA and use an <a href="https://support.google.com/accounts/answer/185833" target="_blank" rel="noopener noreferrer" style={{ color: '#334fb4' }}>App Password</a>.</li>
                     <li><strong>SendGrid:</strong> Use <code>smtp.sendgrid.net</code>, port <code>587</code>. Username is <code>apikey</code>, password is your API key.</li>
                     <li><strong>Mailgun:</strong> Use <code>smtp.mailgun.org</code>, port <code>587</code>. Use your Mailgun SMTP credentials.</li>
                 </ul>
@@ -635,9 +635,9 @@ function HeroSlidesManager() {
                     marginBottom: '1rem',
                     fontSize: '0.875rem',
                     fontWeight: 500,
-                    backgroundColor: message.type === 'success' ? '#f0fdf4' : '#fff2f0',
-                    border: `1px solid ${message.type === 'success' ? '#bbf7d0' : '#ffccc7'}`,
-                    color: message.type === 'success' ? '#166534' : '#ff453a',
+                    backgroundColor: message.type === 'success' ? '#edf5f5' : '#fdf0f2',
+                    border: `1px solid ${message.type === 'success' ? '#bfe3dc' : '#f5c3cb'}`,
+                    color: message.type === 'success' ? '#0b5e52' : '#e12c43',
                 }}>
                     {message.text}
                 </div>
@@ -667,9 +667,9 @@ function HeroSlidesManager() {
                         marginBottom: '0.75rem',
                         fontSize: '0.8125rem',
                         fontWeight: 500,
-                        backgroundColor: taglineMsg.type === 'success' ? '#f0fdf4' : '#fff2f0',
-                        border: `1px solid ${taglineMsg.type === 'success' ? '#bbf7d0' : '#ffccc7'}`,
-                        color: taglineMsg.type === 'success' ? '#166534' : '#ff453a',
+                        backgroundColor: taglineMsg.type === 'success' ? '#edf5f5' : '#fdf0f2',
+                        border: `1px solid ${taglineMsg.type === 'success' ? '#bfe3dc' : '#f5c3cb'}`,
+                        color: taglineMsg.type === 'success' ? '#0b5e52' : '#e12c43',
                     }}>
                         {taglineMsg.text}
                     </div>
@@ -774,7 +774,7 @@ function HeroSlidesManager() {
                                     <button
                                         type="button"
                                         onClick={() => setForm({ ...form, image_url: '' })}
-                                        style={{ fontSize: '0.75rem', padding: '0.375rem 0.625rem', border: '1px solid #ff453a', borderRadius: '4px', backgroundColor: 'white', color: '#ff453a', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                                        style={{ fontSize: '0.75rem', padding: '0.375rem 0.625rem', border: '1px solid #e12c43', borderRadius: '4px', backgroundColor: 'white', color: '#e12c43', cursor: 'pointer', whiteSpace: 'nowrap' }}
                                     >
                                         Remove
                                     </button>
@@ -857,7 +857,7 @@ function HeroSlidesManager() {
                                         type="checkbox"
                                         checked={form.is_active}
                                         onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
-                                        style={{ width: '1.125rem', height: '1.125rem', accentColor: '#1a8a3f' }}
+                                        style={{ width: '1.125rem', height: '1.125rem', accentColor: '#108474' }}
                                     />
                                     <span style={{ fontSize: '0.9375rem' }}>Active (visible on landing page)</span>
                                 </label>
@@ -938,7 +938,7 @@ function HeroSlidesManager() {
                                             fontSize: '0.6875rem',
                                             padding: '0.125rem 0.375rem',
                                             borderRadius: '4px',
-                                            backgroundColor: '#f5f5f7',
+                                            backgroundColor: '#f3f3f3',
                                             color: 'var(--text-tertiary)',
                                             fontWeight: 500,
                                         }}>

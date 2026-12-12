@@ -4,6 +4,18 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 
+const ADMIN_LINK_STYLE = {
+    padding: '0.5rem 0.875rem',
+    fontSize: '0.9375rem',
+    fontWeight: 500,
+    color: 'var(--primary-dark)',
+    textDecoration: 'none',
+    borderRadius: 'var(--radius)',
+    letterSpacing: '0.01em',
+    transition: 'all 0.2s ease',
+    backgroundColor: 'var(--primary-bg)',
+};
+
 export default function Navbar() {
     const { user, logout } = useAuth();
     const { cartCount } = useCart();
@@ -53,30 +65,52 @@ export default function Navbar() {
 
     const linkStyle = (active = false) => ({
         padding: '0.5rem 0.875rem',
-        fontSize: '0.8125rem',
-        fontWeight: active ? 600 : 500,
-        color: active ? 'var(--text)' : 'var(--text-secondary)',
+        fontSize: '0.9375rem',
+        fontWeight: active ? 600 : 400,
+        color: active ? 'var(--primary-dark)' : 'var(--text)',
         textDecoration: 'none',
-        borderRadius: '980px',
-        transition: 'all 0.18s ease',
-        backgroundColor: active ? 'rgba(0, 0, 0, 0.04)' : 'transparent',
+        borderRadius: 'var(--radius)',
+        letterSpacing: '0.01em',
+        transition: 'all 0.2s ease',
+        backgroundColor: active ? 'var(--primary-bg)' : 'transparent',
     });
 
     return (
         <>
+            {/* Pawora-style announcement strip (deep purple) */}
+            {!isHome && (
+                <div
+                    style={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        zIndex: 101,
+                        backgroundColor: 'var(--indigo)',
+                        color: 'rgba(255,255,255,0.92)',
+                        fontSize: '0.8125rem',
+                        letterSpacing: '0.06em',
+                        textAlign: 'center',
+                        padding: '0.45rem 1rem',
+                    }}
+                >
+                    Free delivery across Assam on orders above ₹5,000
+                </div>
+            )}
+
             <nav
                 style={{
                     position: 'fixed',
-                    top: 0,
+                    top: !isHome ? '2.125rem' : 0,
                     left: 0,
                     right: 0,
-                    height: '3.75rem',
+                    height: '4.25rem',
                     backgroundColor: `rgba(255, 255, 255, ${alpha})`,
                     backdropFilter: 'saturate(180%) blur(24px)',
                     WebkitBackdropFilter: 'saturate(180%) blur(24px)',
-                    borderBottom: `1px solid rgba(15, 23, 42, ${borderAlpha})`,
+                    borderBottom: `1px solid rgba(18, 18, 18, ${borderAlpha})`,
                     boxShadow: scrolled
-                        ? '0 4px 20px -8px rgba(15, 23, 42, 0.12)'
+                        ? '0 4px 20px -8px rgba(18, 18, 18, 0.12)'
                         : 'none',
                     transition:
                         'background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease',
@@ -90,7 +124,7 @@ export default function Navbar() {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         height: '100%',
-                        maxWidth: '1200px',
+                        maxWidth: '1280px',
                     }}
                 >
                     {/* Logo */}
@@ -99,11 +133,11 @@ export default function Navbar() {
                         onMouseEnter={() => setHovered('logo')}
                         onMouseLeave={() => setHovered(null)}
                         style={{
-                            fontSize: '1.1875rem',
-                            fontWeight: 700,
+                            fontSize: '1.375rem',
+                            fontWeight: 600,
                             color: 'var(--text)',
                             textDecoration: 'none',
-                            letterSpacing: '-0.02em',
+                            letterSpacing: '0.02em',
                             display: 'flex',
                             alignItems: 'center',
                             gap: '0.5rem',
@@ -128,8 +162,8 @@ export default function Navbar() {
                                     y2="32"
                                     gradientUnits="userSpaceOnUse"
                                 >
-                                    <stop offset="0" stopColor="#22a55a" />
-                                    <stop offset="1" stopColor="#0d6b30" />
+                                    <stop offset="0" stopColor="#2bbea1" />
+                                    <stop offset="1" stopColor="#0b5e52" />
                                 </linearGradient>
                             </defs>
                             <rect
@@ -145,14 +179,14 @@ export default function Navbar() {
                             />
                             <path
                                 d="M14.5 13l1.5 1.5 1.5-1.5"
-                                stroke="#0d6b30"
+                                stroke="#0b5e52"
                                 strokeWidth="1.5"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 fill="none"
                             />
                         </svg>
-                        <span style={{ fontWeight: 800 }}>Axom Dana</span>
+                        <span style={{ fontWeight: 600 }}>Axom Dana</span>
                     </Link>
 
                     {/* Desktop Nav */}
@@ -169,16 +203,16 @@ export default function Navbar() {
                             onMouseEnter={(e) => {
                                 if (location.pathname !== '/') {
                                     e.currentTarget.style.backgroundColor =
-                                        'rgba(0, 0, 0, 0.04)';
-                                    e.currentTarget.style.color = 'var(--text)';
+                                        'var(--primary-bg)';
+                                    e.currentTarget.style.color =
+                                        'var(--primary-dark)';
                                 }
                             }}
                             onMouseLeave={(e) => {
                                 if (location.pathname !== '/') {
                                     e.currentTarget.style.backgroundColor =
                                         'transparent';
-                                    e.currentTarget.style.color =
-                                        'var(--text-secondary)';
+                                    e.currentTarget.style.color = 'var(--text)';
                                 }
                             }}
                         >
@@ -197,7 +231,7 @@ export default function Navbar() {
                                     color:
                                         location.pathname === '/wishlist'
                                             ? 'var(--text)'
-                                            : 'var(--text-secondary)',
+                                            : 'var(--text)',
                                     textDecoration: 'none',
                                     borderRadius: '50%',
                                     transition: 'all 0.18s ease',
@@ -206,7 +240,7 @@ export default function Navbar() {
                                 }}
                                 onMouseEnter={(e) => {
                                     e.currentTarget.style.backgroundColor =
-                                        'rgba(0, 0, 0, 0.04)';
+                                        'var(--primary-bg)';
                                     e.currentTarget.style.color = 'var(--text)';
                                 }}
                                 onMouseLeave={(e) => {
@@ -215,7 +249,7 @@ export default function Navbar() {
                                     e.currentTarget.style.color =
                                         location.pathname === '/wishlist'
                                             ? 'var(--text)'
-                                            : 'var(--text-secondary)';
+                                            : 'var(--text)';
                                 }}
                             >
                                 <svg
@@ -261,7 +295,7 @@ export default function Navbar() {
                                 position: 'relative',
                                 padding: '0.5rem',
                                 margin: '0 0.25rem',
-                                color: 'var(--text-secondary)',
+                                color: 'var(--text)',
                                 textDecoration: 'none',
                                 borderRadius: '50%',
                                 transition: 'all 0.18s ease',
@@ -270,14 +304,14 @@ export default function Navbar() {
                             }}
                             onMouseEnter={(e) => {
                                 e.currentTarget.style.backgroundColor =
-                                    'rgba(0, 0, 0, 0.04)';
+                                    'var(--primary-bg)';
                                 e.currentTarget.style.color = 'var(--text)';
                             }}
                             onMouseLeave={(e) => {
                                 e.currentTarget.style.backgroundColor =
                                     'transparent';
                                 e.currentTarget.style.color =
-                                    'var(--text-secondary)';
+                                    'var(--text)';
                             }}
                         >
                             <svg
@@ -329,20 +363,20 @@ export default function Navbar() {
                                             padding: '0.5rem 0.875rem',
                                             fontSize: '0.8125rem',
                                             fontWeight: 600,
-                                            color: '#0d6b30',
+                                            color: '#0b5e52',
                                             textDecoration: 'none',
                                             borderRadius: '980px',
                                             transition: 'all 0.18s ease',
                                             backgroundColor:
-                                                'rgba(13, 107, 48, 0.08)',
+                                                'var(--primary-bg)',
                                         }}
                                         onMouseEnter={(e) => {
                                             e.currentTarget.style.backgroundColor =
-                                                'rgba(13, 107, 48, 0.16)';
+                                                '#d8efec';
                                         }}
                                         onMouseLeave={(e) => {
                                             e.currentTarget.style.backgroundColor =
-                                                'rgba(13, 107, 48, 0.08)';
+                                                'var(--primary-bg)';
                                         }}
                                     >
                                         Admin
@@ -360,7 +394,7 @@ export default function Navbar() {
                                             )
                                         ) {
                                             e.currentTarget.style.backgroundColor =
-                                                'rgba(0, 0, 0, 0.04)';
+                                                'var(--primary-bg)';
                                             e.currentTarget.style.color =
                                                 'var(--text)';
                                         }
@@ -374,7 +408,7 @@ export default function Navbar() {
                                             e.currentTarget.style.backgroundColor =
                                                 'transparent';
                                             e.currentTarget.style.color =
-                                                'var(--text-secondary)';
+                                                'var(--text)';
                                         }
                                     }}
                                 >
@@ -390,7 +424,7 @@ export default function Navbar() {
                                             location.pathname !== '/account'
                                         ) {
                                             e.currentTarget.style.backgroundColor =
-                                                'rgba(0, 0, 0, 0.04)';
+                                                'var(--primary-bg)';
                                             e.currentTarget.style.color =
                                                 'var(--text)';
                                         }
@@ -402,7 +436,7 @@ export default function Navbar() {
                                             e.currentTarget.style.backgroundColor =
                                                 'transparent';
                                             e.currentTarget.style.color =
-                                                'var(--text-secondary)';
+                                                'var(--text)';
                                         }
                                     }}
                                 >
@@ -471,7 +505,7 @@ export default function Navbar() {
                                 style={{
                                     position: 'relative',
                                     padding: '0.5rem',
-                                    color: 'var(--text-secondary)',
+                                    color: 'var(--text)',
                                     textDecoration: 'none',
                                     borderRadius: '50%',
                                     display: 'flex',
@@ -548,7 +582,7 @@ export default function Navbar() {
                 <div
                     style={{
                         position: 'fixed',
-                        top: '3.75rem',
+                        top: !isHome ? '6.375rem' : '4.25rem',
                         left: 0,
                         right: 0,
                         bottom: 0,
@@ -596,7 +630,7 @@ export default function Navbar() {
                                 }}
                                 onMouseEnter={(e) => {
                                     e.currentTarget.style.backgroundColor =
-                                        'rgba(0, 0, 0, 0.04)';
+                                        'var(--primary-bg)';
                                 }}
                                 onMouseLeave={(e) => {
                                     e.currentTarget.style.backgroundColor =
@@ -658,8 +692,8 @@ export default function Navbar() {
                 </div>
             )}
 
-            {/* Spacer for fixed nav height */}
-            <div style={{ height: '3.75rem' }} aria-hidden="true" />
+            {/* Spacer for fixed nav height (+ announcement strip) */}
+            <div style={{ height: !isHome ? '6.375rem' : '4.25rem' }} aria-hidden="true" />
         </>
     );
 }

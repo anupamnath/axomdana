@@ -88,7 +88,7 @@ export default function AdminCategories() {
             </div>
 
             {error && !showModal && (
-                <div style={{ padding: '0.75rem 1rem', backgroundColor: '#fff2f0', border: '1px solid #ffccc7', borderRadius: '8px', color: '#ff453a', marginBottom: '1rem' }}>
+                <div style={{ padding: '0.75rem 1rem', backgroundColor: '#fdf0f2', border: '1px solid #f5c3cb', borderRadius: '8px', color: '#e12c43', marginBottom: '1rem' }}>
                     {error}
                 </div>
             )}
@@ -117,10 +117,10 @@ export default function AdminCategories() {
                                         <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>{cat.moq}</td>
                                         <td style={{ padding: '0.75rem 1rem', textAlign: 'center' }}>
                                             <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
-                                                <button onClick={() => openEdit(cat)} style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem', border: '1px solid var(--border)', borderRadius: '6px', backgroundColor: 'white', cursor: 'pointer', color: '#0071e3' }}>
+                                                <button onClick={() => openEdit(cat)} style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem', border: '1px solid var(--border)', borderRadius: '6px', backgroundColor: 'white', cursor: 'pointer', color: '#334fb4' }}>
                                                     Edit
                                                 </button>
-                                                <button onClick={() => handleDelete(cat.id)} style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem', border: '1px solid #ff453a', borderRadius: '6px', backgroundColor: 'white', cursor: 'pointer', color: '#ff453a' }}>
+                                                <button onClick={() => handleDelete(cat.id)} style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem', border: '1px solid #e12c43', borderRadius: '6px', backgroundColor: 'white', cursor: 'pointer', color: '#e12c43' }}>
                                                     Delete
                                                 </button>
                                             </div>
@@ -140,7 +140,7 @@ export default function AdminCategories() {
                             {editing ? 'Edit Category' : 'Add Category'}
                         </h2>
                         {error && (
-                            <div style={{ padding: '0.5rem 0.75rem', backgroundColor: '#fff2f0', border: '1px solid #ffccc7', borderRadius: '6px', color: '#ff453a', fontSize: '0.8125rem', marginBottom: '1rem' }}>
+                            <div style={{ padding: '0.5rem 0.75rem', backgroundColor: '#fdf0f2', border: '1px solid #f5c3cb', borderRadius: '6px', color: '#e12c43', fontSize: '0.8125rem', marginBottom: '1rem' }}>
                                 {error}
                             </div>
                         )}

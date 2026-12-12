@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
 import ProductPage from './pages/ProductPage';
 import CartPage from './pages/CartPage';
@@ -169,23 +170,7 @@ export default function App() {
                     />
                 </Routes>
             </main>
-            <footer
-                style={{
-                    textAlign: 'center',
-                    padding: '1.5rem',
-                    color: 'var(--text-muted)',
-                    fontSize: '0.875rem',
-                    borderTop: '1px solid var(--border)',
-                    marginTop: 'auto',
-                }}
-            >
-                <div style={{ marginBottom: '0.25rem' }}>
-                    &copy; {new Date().getFullYear()} Axom Dana LLC. All rights reserved.
-                </div>
-                <div style={{ fontSize: '0.8125rem' }}>
-                    Beharbari, Guwahati, Assam, India
-                </div>
-            </footer>
+            <Footer />
         </div>
     );
 }

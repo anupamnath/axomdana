@@ -35,10 +35,10 @@ export default function AdminDashboard() {
     }
 
     const statCards = [
-        { label: 'Total Products', value: stats?.totalProducts || 0, link: '/admin/products', color: '#1a8a3f' },
-        { label: 'Total Users', value: stats?.totalUsers || 0, link: '/admin/users', color: '#0071e3' },
-        { label: 'Total Orders', value: stats?.totalOrders || 0, link: '/admin/orders', color: '#ff9f0a' },
-        { label: 'Total Revenue', value: `₹${(stats?.totalRevenue || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`, link: '/admin/orders', color: '#bf5af2' },
+        { label: 'Total Products', value: stats?.totalProducts || 0, link: '/admin/products', color: '#108474' },
+        { label: 'Total Users', value: stats?.totalUsers || 0, link: '/admin/users', color: '#334fb4' },
+        { label: 'Total Orders', value: stats?.totalOrders || 0, link: '/admin/orders', color: '#e8a13d' },
+        { label: 'Total Revenue', value: `₹${(stats?.totalRevenue || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`, link: '/admin/orders', color: '#4b47ff' },
     ];
 
     const alerts = [];
@@ -46,31 +46,31 @@ export default function AdminDashboard() {
         alerts.push({
             text: `${stats.pendingReviews} review(s) awaiting moderation`,
             link: '/admin/reviews',
-            color: '#0071e3',
+            color: '#334fb4',
         });
     }
     if ((stats?.pendingPayments || 0) > 0) {
         alerts.push({
             text: `${stats.pendingPayments} order(s) with pending payment`,
             link: '/admin/orders',
-            color: '#ff9f0a',
+            color: '#e8a13d',
         });
     }
     if ((stats?.lowStockCount || 0) > 0) {
         alerts.push({
             text: `${stats.lowStockCount} product(s) low on stock`,
             link: '/admin/products',
-            color: '#ff453a',
+            color: '#e12c43',
         });
     }
 
     const statusColors = {
-        pending: '#ff9f0a',
-        confirmed: '#0071e3',
-        processing: '#bf5af2',
-        shipped: '#1a8a3f',
+        pending: '#e8a13d',
+        confirmed: '#334fb4',
+        processing: '#4b47ff',
+        shipped: '#108474',
         delivered: '#30d158',
-        cancelled: '#ff453a',
+        cancelled: '#e12c43',
     };
 
     return (
@@ -81,7 +81,7 @@ export default function AdminDashboard() {
             </div>
 
             {error && (
-                <div style={{ padding: '0.75rem 1rem', backgroundColor: '#fff2f0', border: '1px solid #ffccc7', borderRadius: '8px', color: '#ff453a', marginBottom: '1.5rem' }}>
+                <div style={{ padding: '0.75rem 1rem', backgroundColor: '#fdf0f2', border: '1px solid #f5c3cb', borderRadius: '8px', color: '#e12c43', marginBottom: '1.5rem' }}>
                     {error}
                 </div>
             )}
@@ -156,7 +156,7 @@ export default function AdminDashboard() {
             <div style={{ backgroundColor: 'white', border: '1px solid var(--border)', borderRadius: '12px', overflow: 'hidden' }}>
                 <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <h2 style={{ fontSize: '1rem', fontWeight: 600, margin: 0 }}>Recent Orders</h2>
-                    <Link to="/admin/orders" style={{ fontSize: '0.8125rem', color: '#0071e3', textDecoration: 'none' }}>
+                    <Link to="/admin/orders" style={{ fontSize: '0.8125rem', color: '#334fb4', textDecoration: 'none' }}>
                         View All
                     </Link>
                 </div>
@@ -180,7 +180,7 @@ export default function AdminDashboard() {
                                 {recentOrders.map((order) => (
                                     <tr key={order.id} style={{ borderBottom: '1px solid var(--border)' }}>
                                         <td style={{ padding: '0.75rem 1.25rem' }}>
-                                            <Link to={`/admin/orders`} style={{ color: '#0071e3', textDecoration: 'none', fontWeight: 500 }}>
+                                            <Link to={`/admin/orders`} style={{ color: '#334fb4', textDecoration: 'none', fontWeight: 500 }}>
                                                 #{order.id}
                                             </Link>
                                         </td>
@@ -192,8 +192,8 @@ export default function AdminDashboard() {
                                                 borderRadius: '980px',
                                                 fontSize: '0.75rem',
                                                 fontWeight: 500,
-                                                backgroundColor: `${statusColors[order.status] || '#8e8e93'}20`,
-                                                color: statusColors[order.status] || '#8e8e93',
+                                                backgroundColor: `${statusColors[order.status] || '#8a8e8c'}20`,
+                                                color: statusColors[order.status] || '#8a8e8c',
                                             }}>
                                                 {order.status}
                                             </span>
@@ -215,10 +215,10 @@ export default function AdminDashboard() {
             {lowStockProducts.length > 0 && (
                 <div style={{ backgroundColor: 'white', border: '1px solid var(--border)', borderRadius: '12px', overflow: 'hidden', marginTop: '1.5rem' }}>
                     <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <h2 style={{ fontSize: '1rem', fontWeight: 600, margin: 0, color: '#ff453a' }}>
+                        <h2 style={{ fontSize: '1rem', fontWeight: 600, margin: 0, color: '#e12c43' }}>
                             ⚠️ Low Stock Products
                         </h2>
-                        <Link to="/admin/products" style={{ fontSize: '0.8125rem', color: '#0071e3', textDecoration: 'none' }}>
+                        <Link to="/admin/products" style={{ fontSize: '0.8125rem', color: '#334fb4', textDecoration: 'none' }}>
                             View All
                         </Link>
                     </div>
@@ -235,7 +235,7 @@ export default function AdminDashboard() {
                                 {lowStockProducts.map((p) => (
                                     <tr key={p.id} style={{ borderBottom: '1px solid var(--border)' }}>
                                         <td style={{ padding: '0.75rem 1.25rem' }}>
-                                            <Link to={`/admin/products`} style={{ color: '#0071e3', textDecoration: 'none', fontWeight: 500 }}>
+                                            <Link to={`/admin/products`} style={{ color: '#334fb4', textDecoration: 'none', fontWeight: 500 }}>
                                                 {p.name}
                                             </Link>
                                         </td>
@@ -247,8 +247,8 @@ export default function AdminDashboard() {
                                                 borderRadius: '980px',
                                                 fontSize: '0.75rem',
                                                 fontWeight: 700,
-                                                backgroundColor: p.stock <= 0 ? '#ff453a20' : '#ff9f0a20',
-                                                color: p.stock <= 0 ? '#ff453a' : '#ff9f0a',
+                                                backgroundColor: p.stock <= 0 ? '#e12c4320' : '#e8a13d20',
+                                                color: p.stock <= 0 ? '#e12c43' : '#e8a13d',
                                             }}>
                                                 {p.stock <= 0 ? 'OUT OF STOCK' : `${p.stock} left`}
                                             </span>

@@ -1,6 +1,10 @@
-/* ── Axom Dana LLC - Apple-Inspired Design System ── */
+/* ── Axom Dana LLC — Pawora-Inspired Design System ──
+   Modeled on the Pawora "Pet Store & Pet Food OS 2.0" theme:
+   Jost typeface, teal #2BBEA1 / deep-teal #108474 palette,
+   8px-radius buttons with 2px borders, soft 0 3px 6px shadows,
+   mint-tinted surfaces, coral/sale-red badges, gold ratings. */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
 
 *,
 *::before,
@@ -11,43 +15,51 @@
 }
 
 :root {
-    /* Brand Colors */
-    --primary: #1a8a3f;
-    --primary-light: #22c55e;
-    --primary-dark: #166534;
-    --primary-bg: #f0fdf4;
-    --secondary: #d97706;
+    /* Brand Colors — Pawora teal scale */
+    --primary: #2bbea1;          /* Pawora button teal rgb(43,190,161) */
+    --primary-light: #59b1ab;
+    --primary-dark: #108474;     /* deep teal for text accents */
+    --primary-darker: #0b5e52;
+    --primary-bg: #edf5f5;       /* mint-tinted section background */
+    --secondary: #f3b962;        /* Pawora gold (ratings/stars) */
 
-    /* Neutrals - Apple Inspired */
-    --bg: #fbfbfd;
+    /* Pawora accent colors */
+    --accent: #e62e05;           /* orange-red accent */
+    --sale: #e12c43;             /* sale / low-stock badge red */
+    --new: #3ad370;              /* new badge green */
+    --link-blue: #334fb4;        /* badge & link blue */
+    --indigo: #24104e;           /* deep purple dark sections */
+
+    /* Neutrals — Pawora ink & grays */
+    --bg: #ffffff;
     --bg-card: #ffffff;
-    --bg-secondary: #f5f5f7;
-    --text: #1d1d1f;
-    --text-secondary: #6e6e73;
-    --text-tertiary: #86868b;
-    --border: #d2d2d7;
-    --border-light: #e8e8ed;
+    --bg-secondary: #f3f3f3;
+    --text: #121212;
+    --text-secondary: #5f6362;
+    --text-tertiary: #7b7b7b;
+    --border: #d2d6d3;
+    --border-light: #e5e6e6;
 
     /* Semantic */
-    --danger: #ff3b30;
-    --success: #34c759;
-    --warning: #ff9500;
+    --danger: #e12c43;
+    --success: #3ad370;
+    --warning: #f3b962;
 
-    /* Sizing */
-    --radius-sm: 8px;
-    --radius: 12px;
-    --radius-lg: 16px;
-    --radius-xl: 20px;
+    /* Sizing — Pawora uses 8px button radius */
+    --radius-sm: 6px;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
 
-    /* Shadows - Apple Inspired */
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
-    --shadow: 0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-    --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
-    --shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.1), 0 4px 16px rgba(0, 0, 0, 0.06);
+    /* Shadows — Pawora soft shadow (0 3px 6px, 5% ink) */
+    --shadow-sm: 0 1px 3px rgba(18, 18, 18, 0.04);
+    --shadow: 0 3px 6px rgba(18, 18, 18, 0.05), 0 1px 2px rgba(18, 18, 18, 0.04);
+    --shadow-lg: 0 10px 30px rgba(18, 18, 18, 0.08), 0 2px 8px rgba(18, 18, 18, 0.04);
+    --shadow-xl: 0 20px 60px rgba(18, 18, 18, 0.1), 0 4px 16px rgba(18, 18, 18, 0.06);
 
-    /* Transitions */
+    /* Transitions — Pawora uses a flat 0.3s */
     --transition: all 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
-    --transition-fast: all 0.15s cubic-bezier(0.25, 0.1, 0.25, 1);
+    --transition-fast: all 0.2s ease;
 }
 
 html {
@@ -57,23 +69,30 @@ html {
 }
 
 body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: var(--bg);
     color: var(--text);
-    line-height: 1.47059;
-    letter-spacing: -0.022em;
+    font-size: 1rem;
+    line-height: 1.7;
+    letter-spacing: 0.01em;
     min-height: 100vh;
     overflow-x: hidden;
 }
 
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+}
+
 a {
-    color: var(--primary);
+    color: var(--primary-dark);
     text-decoration: none;
     transition: var(--transition-fast);
 }
 
 a:hover {
-    color: var(--primary-dark);
+    color: var(--primary-darker);
 }
 
 button {
@@ -89,9 +108,9 @@ img {
     display: block;
 }
 
-/* ── Container ── */
+/* ── Container — Pawora wide page width ── */
 .container {
-    max-width: 1200px;
+    max-width: 1280px;
     margin: 0 auto;
     padding: 0 1.5rem;
 }
@@ -102,54 +121,64 @@ img {
     }
 }
 
-/* ── Buttons ── */
+/* ── Buttons — Pawora: 8px radius, 2px border, weight 500, soft shadow ── */
 .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.625rem 1.25rem;
-    border-radius: 980px;
+    padding: 0.625rem 1.375rem;
+    min-height: 2.5625rem;
+    border-radius: var(--radius);
+    border: 2px solid transparent;
     font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.4;
+    letter-spacing: 0.02em;
+    box-shadow: 0 3px 6px rgba(18, 18, 18, 0.05);
     transition: var(--transition);
     text-decoration: none;
     white-space: nowrap;
-    letter-spacing: -0.01em;
 }
 
 .btn-primary {
     background-color: var(--primary);
+    border-color: var(--primary);
     color: white;
 }
 
 .btn-primary:hover {
     background-color: var(--primary-dark);
-    transform: scale(1.02);
-    text-decoration: none;
+    border-color: var(--primary-dark);
     color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(16, 132, 116, 0.25);
+    text-decoration: none;
 }
 
 .btn-primary:active {
-    transform: scale(0.98);
+    transform: translateY(0);
 }
 
 .btn-secondary {
-    background-color: var(--bg-secondary);
+    background-color: white;
     color: var(--text);
-    border: 1px solid var(--border-light);
+    border: 2px solid var(--border-light);
+    box-shadow: 0 3px 6px rgba(18, 18, 18, 0.04);
 }
 
 .btn-secondary:hover {
-    background-color: var(--border);
+    background-color: var(--bg-secondary);
+    border-color: var(--border);
+    color: var(--text);
     text-decoration: none;
 }
 
 .btn-outline {
     background: transparent;
-    color: var(--primary);
-    border: 1.5px solid var(--primary);
+    color: var(--primary-dark);
+    border: 2px solid var(--primary);
+    box-shadow: none;
 }
 
 .btn-outline:hover {
@@ -159,17 +188,20 @@ img {
 }
 
 .btn-danger {
-    background-color: var(--danger);
+    background-color: var(--sale);
+    border-color: var(--sale);
     color: white;
 }
 
 .btn-danger:hover {
-    background-color: #dc2626;
+    background-color: #c22336;
+    border-color: #c22336;
     text-decoration: none;
 }
 
 .btn-sm {
     padding: 0.375rem 0.875rem;
+    min-height: 2.0625rem;
     font-size: 0.8125rem;
 }
 
@@ -180,13 +212,23 @@ img {
 
 .btn-xl {
     padding: 1rem 2.5rem;
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
+}
+
+/* Pawora circle icon button (42px) */
+.btn-circle {
+    border-radius: 50%;
+    width: 2.625rem;
+    height: 2.625rem;
+    padding: 0;
+    border: none;
 }
 
 .btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
     transform: none !important;
+    box-shadow: none;
 }
 
 /* ── Forms ── */
@@ -197,10 +239,10 @@ img {
 .form-group label {
     display: block;
     margin-bottom: 0.5rem;
-    font-weight: 600;
-    font-size: 0.875rem;
+    font-weight: 500;
+    font-size: 0.9375rem;
     color: var(--text);
-    letter-spacing: -0.01em;
+    letter-spacing: 0.01em;
 }
 
 .form-input {
@@ -213,13 +255,13 @@ img {
     transition: var(--transition-fast);
     background-color: var(--bg);
     color: var(--text);
-    letter-spacing: -0.01em;
+    letter-spacing: 0.01em;
 }
 
 .form-input:focus {
     outline: none;
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(26, 138, 63, 0.15);
+    box-shadow: 0 0 0 3px rgba(43, 190, 161, 0.18);
 }
 
 .form-input::placeholder {
@@ -227,25 +269,25 @@ img {
 }
 
 .form-error {
-    color: var(--danger);
+    color: var(--sale);
     font-size: 0.8125rem;
     margin-top: 0.375rem;
 }
 
-/* ── Badge ── */
+/* ── Badge — cart counters & counts ── */
 .badge {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--primary);
+    background-color: var(--primary-dark);
     color: white;
     font-size: 0.6875rem;
-    font-weight: 700;
+    font-weight: 600;
     border-radius: 9999px;
     min-width: 1.125rem;
     height: 1.125rem;
     padding: 0 0.375rem;
-    letter-spacing: -0.01em;
+    letter-spacing: 0.02em;
 }
 
 /* ── Spinner ── */
@@ -281,38 +323,61 @@ img {
 }
 
 .alert-error {
-    background-color: #fff5f5;
-    color: var(--danger);
-    border: 1px solid #ffd7d5;
+    background-color: #fdf0f2;
+    color: var(--sale);
+    border: 1px solid #f5c3cb;
 }
 
 .alert-success {
-    background-color: #f0fdf4;
-    color: #16a34a;
-    border: 1px solid #bbf7d0;
+    background-color: var(--primary-bg);
+    color: var(--primary-dark);
+    border: 1px solid #bfe3dc;
 }
 
 .alert-info {
-    background-color: #eff6ff;
-    color: #2563eb;
-    border: 1px solid #bfdbfe;
+    background-color: #eef1fa;
+    color: var(--link-blue);
+    border: 1px solid #ccd6ef;
 }
 
-/* ── Section Headers ── */
+/* ── Section Headers — Pawora eyebrow + big title ── */
+.section-eyebrow {
+    display: inline-block;
+    padding: 0.3rem 0.9rem;
+    background-color: var(--primary-bg);
+    color: var(--primary-dark);
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.875rem;
+}
+
 .section-title {
     font-size: 2.5rem;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-    margin-bottom: 0.5rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+    margin-bottom: 0.625rem;
 }
 
 .section-subtitle {
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
     color: var(--text-secondary);
     font-weight: 400;
     max-width: 600px;
-    line-height: 1.6;
+    line-height: 1.7;
+}
+
+/* Pawora footer-style heading underline bar */
+.heading-bar::after {
+    content: '';
+    display: block;
+    width: 3.5rem;
+    height: 2px;
+    background-color: var(--primary);
+    margin-top: 0.75rem;
 }
 
 @media (max-width: 768px) {
@@ -331,6 +396,15 @@ img {
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* ── Pawora product-card helper ── */
+.card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
 }
 
 /* ── Animations ── */

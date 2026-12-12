@@ -204,7 +204,7 @@ export default function AdminProducts() {
             </form>
 
             {error && (
-                <div style={{ padding: '0.75rem 1rem', backgroundColor: '#fff2f0', border: '1px solid #ffccc7', borderRadius: '8px', color: '#ff453a', marginBottom: '1rem' }}>
+                <div style={{ padding: '0.75rem 1rem', backgroundColor: '#fdf0f2', border: '1px solid #f5c3cb', borderRadius: '8px', color: '#e12c43', marginBottom: '1rem' }}>
                     {error}
                 </div>
             )}
@@ -267,7 +267,7 @@ export default function AdminProducts() {
                                         </td>
                                         <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>
                                             <span style={{
-                                                color: product.stock > 10 ? '#30d158' : product.stock > 0 ? '#ff9f0a' : '#ff453a',
+                                                color: product.stock > 10 ? '#30d158' : product.stock > 0 ? '#e8a13d' : '#e12c43',
                                                 fontWeight: 500,
                                             }}>
                                                 {product.stock}
@@ -280,7 +280,7 @@ export default function AdminProducts() {
                                                     padding: '0.125rem 0.5rem',
                                                     fontSize: '0.6875rem',
                                                     fontWeight: 700,
-                                                    backgroundColor: '#ff453a',
+                                                    backgroundColor: '#e12c43',
                                                     color: 'white',
                                                     borderRadius: '9999px',
                                                     letterSpacing: '0.03em',
@@ -293,10 +293,10 @@ export default function AdminProducts() {
                                         </td>
                                         <td style={{ padding: '0.75rem 1rem', textAlign: 'center' }}>
                                             <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
-                                                <button onClick={() => openEdit(product)} style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem', border: '1px solid var(--border)', borderRadius: '6px', backgroundColor: 'white', cursor: 'pointer', color: '#0071e3' }}>
+                                                <button onClick={() => openEdit(product)} style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem', border: '1px solid var(--border)', borderRadius: '6px', backgroundColor: 'white', cursor: 'pointer', color: '#334fb4' }}>
                                                     Edit
                                                 </button>
-                                                <button onClick={() => handleDelete(product.id)} style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem', border: '1px solid #ff453a', borderRadius: '6px', backgroundColor: 'white', cursor: 'pointer', color: '#ff453a' }}>
+                                                <button onClick={() => handleDelete(product.id)} style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem', border: '1px solid #e12c43', borderRadius: '6px', backgroundColor: 'white', cursor: 'pointer', color: '#e12c43' }}>
                                                     Delete
                                                 </button>
                                             </div>
@@ -317,9 +317,9 @@ export default function AdminProducts() {
                             onClick={() => fetchProducts(page)}
                             style={{
                                 padding: '0.375rem 0.75rem',
-                                border: `1px solid ${page === pagination.page ? '#1a8a3f' : 'var(--border)'}`,
+                                border: `1px solid ${page === pagination.page ? '#108474' : 'var(--border)'}`,
                                 borderRadius: '6px',
-                                backgroundColor: page === pagination.page ? '#1a8a3f' : 'white',
+                                backgroundColor: page === pagination.page ? '#108474' : 'white',
                                 color: page === pagination.page ? 'white' : 'var(--text)',
                                 cursor: 'pointer',
                                 fontSize: '0.8125rem',
@@ -347,7 +347,7 @@ export default function AdminProducts() {
                         </h2>
 
                         {error && (
-                            <div style={{ padding: '0.5rem 0.75rem', backgroundColor: '#fff2f0', border: '1px solid #ffccc7', borderRadius: '6px', color: '#ff453a', fontSize: '0.8125rem', marginBottom: '1rem' }}>
+                            <div style={{ padding: '0.5rem 0.75rem', backgroundColor: '#fdf0f2', border: '1px solid #f5c3cb', borderRadius: '6px', color: '#e12c43', fontSize: '0.8125rem', marginBottom: '1rem' }}>
                                 {error}
                             </div>
                         )}
@@ -414,8 +414,8 @@ export default function AdminProducts() {
                                 justifyContent: 'space-between',
                                 gap: '0.75rem',
                                 padding: '0.625rem 0.75rem',
-                                backgroundColor: form.is_featured ? '#fff2f0' : 'var(--bg-secondary)',
-                                border: `1px solid ${form.is_featured ? '#ffccc7' : 'var(--border)'}`,
+                                backgroundColor: form.is_featured ? '#fdf0f2' : 'var(--bg-secondary)',
+                                border: `1px solid ${form.is_featured ? '#f5c3cb' : 'var(--border)'}`,
                                 borderRadius: '8px',
                                 transition: 'var(--transition-fast)',
                             }}>
@@ -438,7 +438,7 @@ export default function AdminProducts() {
                                         position: 'absolute',
                                         cursor: 'pointer',
                                         top: 0, left: 0, right: 0, bottom: 0,
-                                        backgroundColor: form.is_featured ? '#ff453a' : '#ccc',
+                                        backgroundColor: form.is_featured ? '#e12c43' : '#ccc',
                                         transition: 'var(--transition-fast)',
                                         borderRadius: '9999px',
                                     }}>
@@ -512,7 +512,7 @@ export default function AdminProducts() {
                                         <button
                                             type="button"
                                             onClick={() => setForm({ ...form, image_url: '' })}
-                                            style={{ fontSize: '0.75rem', padding: '0.25rem 0.5rem', border: '1px solid #ff453a', borderRadius: '4px', backgroundColor: 'white', color: '#ff453a', cursor: 'pointer' }}
+                                            style={{ fontSize: '0.75rem', padding: '0.25rem 0.5rem', border: '1px solid #e12c43', borderRadius: '4px', backgroundColor: 'white', color: '#e12c43', cursor: 'pointer' }}
                                         >
                                             Remove
                                         </button>

@@ -2,12 +2,12 @@ import { useState, useEffect } from 'react';
 import { adminAPI } from '../../services/api';
 
 const statusColors = {
-    pending: '#ff9f0a',
-    confirmed: '#0071e3',
-    processing: '#bf5af2',
-    shipped: '#1a8a3f',
+    pending: '#e8a13d',
+    confirmed: '#334fb4',
+    processing: '#4b47ff',
+    shipped: '#108474',
     delivered: '#30d158',
-    cancelled: '#ff453a',
+    cancelled: '#e12c43',
 };
 
 const statusIcons = {
@@ -126,9 +126,9 @@ export default function AdminOrders() {
                     style={{
                         padding: '0.375rem 0.75rem',
                         fontSize: '0.8125rem',
-                        border: `1px solid ${!statusFilter ? '#1a8a3f' : 'var(--border)'}`,
+                        border: `1px solid ${!statusFilter ? '#108474' : 'var(--border)'}`,
                         borderRadius: '980px',
-                        backgroundColor: !statusFilter ? '#1a8a3f' : 'white',
+                        backgroundColor: !statusFilter ? '#108474' : 'white',
                         color: !statusFilter ? 'white' : 'var(--text)',
                         cursor: 'pointer',
                         fontWeight: 500,
@@ -191,8 +191,8 @@ export default function AdminOrders() {
                                         borderRadius: '980px',
                                         fontSize: '0.75rem',
                                         fontWeight: 500,
-                                        backgroundColor: `${statusColors[order.status] || '#8e8e93'}20`,
-                                        color: statusColors[order.status] || '#8e8e93',
+                                        backgroundColor: `${statusColors[order.status] || '#8a8e8c'}20`,
+                                        color: statusColors[order.status] || '#8a8e8c',
                                     }}>
                                         {statusIcons[order.status]} {order.status}
                                     </span>
@@ -262,9 +262,9 @@ export default function AdminOrders() {
                                                 style={{
                                                     padding: '0.375rem 1rem',
                                                     fontSize: '0.75rem',
-                                                    border: '1px solid #1a8a3f',
+                                                    border: '1px solid #108474',
                                                     borderRadius: '6px',
-                                                    backgroundColor: '#1a8a3f',
+                                                    backgroundColor: '#108474',
                                                     color: 'white',
                                                     cursor: 'pointer',
                                                     fontWeight: 500,
@@ -332,11 +332,11 @@ export default function AdminOrders() {
                                                 marginLeft: 'auto',
                                                 padding: '0.25rem 0.625rem',
                                                 fontSize: '0.75rem',
-                                                border: '1px solid #ff453a',
+                                                border: '1px solid #e12c43',
                                                 borderRadius: '6px',
                                                 backgroundColor: 'white',
                                                 cursor: 'pointer',
-                                                color: '#ff453a',
+                                                color: '#e12c43',
                                             }}
                                         >
                                             Delete
@@ -352,11 +352,11 @@ export default function AdminOrders() {
                                             style={{
                                                 padding: '0.25rem 0.625rem',
                                                 fontSize: '0.75rem',
-                                                border: '1px solid #1a8a3f',
+                                                border: '1px solid #108474',
                                                 borderRadius: '6px',
                                                 backgroundColor: 'white',
                                                 cursor: 'pointer',
-                                                color: '#1a8a3f',
+                                                color: '#108474',
                                                 fontWeight: 500,
                                                 opacity: sendingEmail === order.id ? 0.6 : 1,
                                             }}
@@ -369,11 +369,11 @@ export default function AdminOrders() {
                                             style={{
                                                 padding: '0.25rem 0.625rem',
                                                 fontSize: '0.75rem',
-                                                border: '1px solid #0071e3',
+                                                border: '1px solid #334fb4',
                                                 borderRadius: '6px',
                                                 backgroundColor: 'white',
                                                 cursor: 'pointer',
-                                                color: '#0071e3',
+                                                color: '#334fb4',
                                                 fontWeight: 500,
                                                 opacity: sendingEmail === order.id ? 0.6 : 1,
                                             }}
@@ -384,7 +384,7 @@ export default function AdminOrders() {
                                             <span style={{
                                                 fontSize: '0.75rem',
                                                 fontWeight: 500,
-                                                color: emailMsg.type === 'success' ? '#166534' : '#ff453a',
+                                                color: emailMsg.type === 'success' ? '#0b5e52' : '#e12c43',
                                             }}>
                                                 {emailMsg.text}
                                             </span>
@@ -405,9 +405,9 @@ export default function AdminOrders() {
                             onClick={() => fetchOrders(page)}
                             style={{
                                 padding: '0.375rem 0.75rem',
-                                border: `1px solid ${page === pagination.page ? '#1a8a3f' : 'var(--border)'}`,
+                                border: `1px solid ${page === pagination.page ? '#108474' : 'var(--border)'}`,
                                 borderRadius: '6px',
-                                backgroundColor: page === pagination.page ? '#1a8a3f' : 'white',
+                                backgroundColor: page === pagination.page ? '#108474' : 'white',
                                 color: page === pagination.page ? 'white' : 'var(--text)',
                                 cursor: 'pointer',
                                 fontSize: '0.8125rem',

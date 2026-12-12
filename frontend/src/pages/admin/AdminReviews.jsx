@@ -261,8 +261,8 @@ export default function AdminReviews() {
                         <div
                             style={{
                                 padding: '1.25rem',
-                                backgroundColor: '#fef2f2',
-                                color: '#991b1b',
+                                backgroundColor: '#fdf0f2',
+                                color: '#a11d31',
                                 borderRadius: 'var(--radius)',
                                 fontSize: '0.875rem',
                             }}
@@ -421,8 +421,8 @@ export default function AdminReviews() {
                                                     padding:
                                                         '0.125rem 0.5rem',
                                                     backgroundColor:
-                                                        '#ecfdf5',
-                                                    color: '#166534',
+                                                        '#edf5f5',
+                                                    color: '#0b5e52',
                                                     borderRadius: '9999px',
                                                     fontWeight: 700,
                                                 }}
@@ -437,8 +437,8 @@ export default function AdminReviews() {
                                                     padding:
                                                         '0.125rem 0.5rem',
                                                     backgroundColor:
-                                                        '#fef2f2',
-                                                    color: '#991b1b',
+                                                        '#fdf0f2',
+                                                    color: '#a11d31',
                                                     borderRadius: '9999px',
                                                     fontWeight: 700,
                                                 }}
@@ -515,8 +515,8 @@ export default function AdminReviews() {
                                             style={{
                                                 marginTop: '0.75rem',
                                                 padding: '0.625rem 0.75rem',
-                                                backgroundColor: '#fef2f2',
-                                                color: '#991b1b',
+                                                backgroundColor: '#fdf0f2',
+                                                color: '#a11d31',
                                                 borderRadius:
                                                     'var(--radius-sm)',
                                                 fontSize: '0.8125rem',
@@ -646,7 +646,7 @@ export default function AdminReviews() {
                                         style={{
                                             position: 'relative',
                                             aspectRatio: '1 / 1',
-                                            backgroundColor: '#f5f5f7',
+                                            backgroundColor: '#f3f3f3',
                                         }}
                                     >
                                         <img
@@ -667,7 +667,7 @@ export default function AdminReviews() {
                                                     padding:
                                                         '0.25rem 0.625rem',
                                                     backgroundColor:
-                                                        'rgba(26, 138, 63, 0.95)',
+                                                        'rgba(16, 132, 116, 0.95)',
                                                     color: 'white',
                                                     borderRadius: '9999px',
                                                     fontSize: '0.6875rem',
@@ -848,8 +848,8 @@ export default function AdminReviews() {
                                 onClick={confirmReject}
                                 style={{
                                     borderRadius: '9999px',
-                                    backgroundColor: '#dc2626',
-                                    borderColor: '#dc2626',
+                                    backgroundColor: '#c22336',
+                                    borderColor: '#c22336',
                                 }}
                             >
                                 Reject Review
