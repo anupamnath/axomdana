@@ -13,6 +13,21 @@ export default function Navbar() {
     const [mobileOpen, setMobileOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [hovered, setHovered] = useState(null);
+    const [isMobile, setIsMobile] = useState(
+        typeof window !== 'undefined' && window.innerWidth < 768
+    );
+
+    // Track viewport size for the mobile hamburger menu
+    useEffect(() => {
+        const onResize = () => setIsMobile(window.innerWidth < 768);
+        window.addEventListener('resize', onResize);
+        return () => window.removeEventListener('resize', onResize);
+    }, []);
+
+    // Close the mobile menu on route change
+    useEffect(() => {
+        setMobileOpen(false);
+    }, [location.pathname]);
 
     // Track scroll for elevated/frosted shadow
     useEffect(() => {
@@ -143,7 +158,7 @@ export default function Navbar() {
                     {/* Desktop Nav */}
                     <div
                         style={{
-                            display: 'flex',
+                            display: isMobile ? 'none' : 'flex',
                             alignItems: 'center',
                             gap: '0.15rem',
                         }}
@@ -440,8 +455,208 @@ export default function Navbar() {
                             </div>
                         )}
                     </div>
+
+                    {/* Mobile Controls - cart + hamburger */}
+                    {isMobile && (
+                        <div
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '0.25rem',
+                            }}
+                        >
+                            <Link
+                                to="/cart"
+                                aria-label="Cart"
+                                style={{
+                                    position: 'relative',
+                                    padding: '0.5rem',
+                                    color: 'var(--text-secondary)',
+                                    textDecoration: 'none',
+                                    borderRadius: '50%',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                }}
+                            >
+                                <svg
+                                    width="20"
+                                    height="20"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.5"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <circle cx="9" cy="21" r="1" />
+                                    <circle cx="20" cy="21" r="1" />
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                                </svg>
+                                {cartCount > 0 && (
+                                    <span
+                                        className="badge"
+                                        style={{
+                                            position: 'absolute',
+                                            top: 2,
+                                            right: 2,
+                                            minWidth: '1.05rem',
+                                            height: '1.05rem',
+                                            fontSize: '0.625rem',
+                                            fontWeight: 700,
+                                        }}
+                                    >
+                                        {cartCount}
+                                    </span>
+                                )}
+                            </Link>
+                            <button
+                                onClick={() => setMobileOpen((o) => !o)}
+                                aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+                                aria-expanded={mobileOpen}
+                                style={{
+                                    padding: '0.5rem',
+                                    color: 'var(--text)',
+                                    borderRadius: '50%',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <svg
+                                    width="22"
+                                    height="22"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.8"
+                                    strokeLinecap="round"
+                                >
+                                    {mobileOpen ? (
+                                        <path d="M6 6l12 12M18 6L6 18" />
+                                    ) : (
+                                        <path d="M4 7h16M4 12h16M4 17h16" />
+                                    )}
+                                </svg>
+                            </button>
+                        </div>
+                    )}
                 </div>
             </nav>
+
+            {/* Mobile Menu Panel */}
+            {isMobile && mobileOpen && (
+                <div
+                    style={{
+                        position: 'fixed',
+                        top: '3.75rem',
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        backgroundColor: 'rgba(255, 255, 255, 0.98)',
+                        backdropFilter: 'saturate(180%) blur(24px)',
+                        WebkitBackdropFilter: 'saturate(180%) blur(24px)',
+                        zIndex: 99,
+                        padding: '1rem 1.5rem 2rem',
+                        overflowY: 'auto',
+                        animation: 'fadeIn 0.2s ease',
+                    }}
+                >
+                    <nav
+                        style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '0.25rem',
+                        }}
+                    >
+                        {[
+                            { to: '/', label: 'Products' },
+                            ...(user
+                                ? [
+                                      { to: '/wishlist', label: 'Wishlist' },
+                                      { to: '/orders', label: 'Orders' },
+                                      { to: '/account', label: 'Account' },
+                                  ]
+                                : []),
+                            ...(user && user.is_admin
+                                ? [{ to: '/admin', label: 'Admin' }]
+                                : []),
+                        ].map((item) => (
+                            <Link
+                                key={item.to}
+                                to={item.to}
+                                style={{
+                                    padding: '0.875rem 1rem',
+                                    fontSize: '1rem',
+                                    fontWeight: 600,
+                                    color: 'var(--text)',
+                                    textDecoration: 'none',
+                                    borderRadius: 'var(--radius)',
+                                    transition:
+                                        'background-color 0.15s ease',
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.currentTarget.style.backgroundColor =
+                                        'rgba(0, 0, 0, 0.04)';
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.currentTarget.style.backgroundColor =
+                                        'transparent';
+                                }}
+                            >
+                                {item.label}
+                            </Link>
+                        ))}
+                    </nav>
+                    <div
+                        style={{
+                            marginTop: '1.25rem',
+                            paddingTop: '1.25rem',
+                            borderTop: '1px solid var(--border-light)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '0.625rem',
+                        }}
+                    >
+                        {user ? (
+                            <>
+                                <div
+                                    style={{
+                                        fontSize: '0.875rem',
+                                        color: 'var(--text-tertiary)',
+                                        padding: '0 0.25rem',
+                                    }}
+                                >
+                                    Signed in as {user.name}
+                                </div>
+                                <button
+                                    onClick={handleLogout}
+                                    className="btn btn-secondary"
+                                    style={{ width: '100%' }}
+                                >
+                                    Logout
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                <Link
+                                    to="/login"
+                                    className="btn btn-secondary"
+                                    style={{ width: '100%' }}
+                                >
+                                    Sign In
+                                </Link>
+                                <Link
+                                    to="/register"
+                                    className="btn btn-primary"
+                                    style={{ width: '100%' }}
+                                >
+                                    Get Started
+                                </Link>
+                            </>
+                        )}
+                    </div>
+                </div>
+            )}
 
             {/* Spacer for fixed nav height */}
             <div style={{ height: '3.75rem' }} aria-hidden="true" />

@@ -756,8 +756,8 @@ export default function HomePage() {
                                                     <span
                                                         style={{
                                                             position: 'absolute',
-                                                            top: '0.75rem',
-                                                            right: '0.75rem',
+                                                            bottom: '0.75rem',
+                                                            left: '0.75rem',
                                                             padding: '0.25rem 0.625rem',
                                                             backgroundColor: 'rgba(255, 69, 58, 0.95)',
                                                             borderRadius: '9999px',
@@ -778,8 +778,8 @@ export default function HomePage() {
                                                     <span
                                                         style={{
                                                             position: 'absolute',
-                                                            top: '0.75rem',
-                                                            right: '0.75rem',
+                                                            bottom: '0.75rem',
+                                                            left: '0.75rem',
                                                             padding: '0.25rem 0.625rem',
                                                             backgroundColor: 'rgba(255, 149, 0, 0.9)',
                                                             borderRadius: '9999px',
